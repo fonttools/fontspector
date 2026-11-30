@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.1.1 (2026-11-30)
+
+### Chore
+
+ - <csr-id-a9ce32aeb48256085710f8394834f7b69fb53bf7/> Thanks clippy
+
+### Test
+
+ - <csr-id-41384ac69e6645bf485fe3bc17fda78b543d97b3/> Port remaining tests to Rust
+   * test: Port more tests to Rust
+   
+   * ci: Remove Python test suite
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 2 commits contributed to the release over the course of 13 calendar days.
+ - 20 days passed between releases.
+ - 2 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 2 unique issues were worked on: [#1031](https://github.com/fonttools/fontspector/issues/1031), [#1052](https://github.com/fonttools/fontspector/issues/1052)
+
+### Thanks Clippy
+
+<csr-read-only-do-not-edit/>
+
+[Clippy](https://github.com/rust-lang/rust-clippy) helped 1 time to make code idiomatic. 
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1031](https://github.com/fonttools/fontspector/issues/1031)**
+    - Thanks clippy ([`a9ce32a`](https://github.com/fonttools/fontspector/commit/a9ce32aeb48256085710f8394834f7b69fb53bf7))
+ * **[#1052](https://github.com/fonttools/fontspector/issues/1052)**
+    - Port remaining tests to Rust ([`41384ac`](https://github.com/fonttools/fontspector/commit/41384ac69e6645bf485fe3bc17fda78b543d97b3))
+</details>
+
 ## v0.1.0 (2026-11-10)
 
 ### Other
@@ -19,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    
    * chore: Oops dependency
  - <csr-id-69e30ff7dab640c64c3708df6550dd4460d948a5/> Release fontspector-profile-microsoft v0.1.0, fontspector-profile-monotype v1.1.0
+ - <csr-id-bf42b32d349e33d9f91ad87b78ab41614d5c344e/> Release fontspector-profile-microsoft v0.1.0
 
 ### Chore
 
@@ -159,8 +200,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 27 commits contributed to the release.
- - 19 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 28 commits contributed to the release.
+ - 20 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 21 unique issues were worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000), [#1013](https://github.com/fonttools/fontspector/issues/1013), [#1019](https://github.com/fonttools/fontspector/issues/1019), [#1022](https://github.com/fonttools/fontspector/issues/1022), [#107](https://github.com/fonttools/fontspector/issues/107), [#109](https://github.com/fonttools/fontspector/issues/109), [#111](https://github.com/fonttools/fontspector/issues/111), [#127](https://github.com/fonttools/fontspector/issues/127), [#275](https://github.com/fonttools/fontspector/issues/275), [#287](https://github.com/fonttools/fontspector/issues/287), [#299](https://github.com/fonttools/fontspector/issues/299), [#315](https://github.com/fonttools/fontspector/issues/315), [#336](https://github.com/fonttools/fontspector/issues/336), [#581](https://github.com/fonttools/fontspector/issues/581), [#782](https://github.com/fonttools/fontspector/issues/782), [#851](https://github.com/fonttools/fontspector/issues/851), [#875](https://github.com/fonttools/fontspector/issues/875), [#898](https://github.com/fonttools/fontspector/issues/898), [#905](https://github.com/fonttools/fontspector/issues/905), [#975](https://github.com/fonttools/fontspector/issues/975), [#997](https://github.com/fonttools/fontspector/issues/997)
 
 ### Thanks Clippy
@@ -218,6 +259,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
  * **[#997](https://github.com/fonttools/fontspector/issues/997)**
     - Only validate name ID 2 for RBIZ ([`ba8ff42`](https://github.com/fonttools/fontspector/commit/ba8ff42d7ebb12aed7ec90a608f7cc61da073394))
  * **Uncategorized**
+    - Release fontspector-profile-microsoft v0.1.0 ([`bf42b32`](https://github.com/fonttools/fontspector/commit/bf42b32d349e33d9f91ad87b78ab41614d5c344e))
     - Release fontspector-profile-microsoft v0.1.0, fontspector-profile-monotype v1.1.0 ([`69e30ff`](https://github.com/fonttools/fontspector/commit/69e30ff7dab640c64c3708df6550dd4460d948a5))
     - Merge branch 'main' into python-optional-feature ([`9bfbc25`](https://github.com/fonttools/fontspector/commit/9bfbc25c6c78417ce261fa5b4850c8eaba3ad37c))
     - Merge pull request #81 from fonttools/microsoft ([`7b7f817`](https://github.com/fonttools/fontspector/commit/7b7f817461c31ca0e4c44a4bbac5cee631db1e6c))
