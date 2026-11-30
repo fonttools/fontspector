@@ -1,6 +1,6 @@
 [package]
 name = "fontspector-profile-silfonts"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Fontspector checks for SIL Fonts font conformance"
 repository = "https://github.com/fonttools/fontspector"

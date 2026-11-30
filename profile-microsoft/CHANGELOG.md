@@ -5,7 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.1.2 (2026-11-30)
+
+### Other
+
+ - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
+   * chore: Update *everyone*'s latest Cargo.toml versions
+   
+   * ci: Fix release infrastructure
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
+    - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+</details>
+
 ## v0.1.1 (2026-11-30)
+
+### Other
+
+ - <csr-id-d75b852a0910c623fc00189992c8c56cd71e5958/> Release fontspector-profile-microsoft v0.1.1
 
 ### Chore
 
@@ -22,9 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 2 commits contributed to the release over the course of 13 calendar days.
+ - 3 commits contributed to the release over the course of 13 calendar days.
  - 20 days passed between releases.
- - 2 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 3 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 2 unique issues were worked on: [#1031](https://github.com/fonttools/fontspector/issues/1031), [#1052](https://github.com/fonttools/fontspector/issues/1052)
 
 ### Thanks Clippy
@@ -43,6 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Thanks clippy ([`a9ce32a`](https://github.com/fonttools/fontspector/commit/a9ce32aeb48256085710f8394834f7b69fb53bf7))
  * **[#1052](https://github.com/fonttools/fontspector/issues/1052)**
     - Port remaining tests to Rust ([`41384ac`](https://github.com/fonttools/fontspector/commit/41384ac69e6645bf485fe3bc17fda78b543d97b3))
+ * **Uncategorized**
+    - Release fontspector-profile-microsoft v0.1.1 ([`d75b852`](https://github.com/fonttools/fontspector/commit/d75b852a0910c623fc00189992c8c56cd71e5958))
 </details>
 
 ## v0.1.0 (2026-11-10)

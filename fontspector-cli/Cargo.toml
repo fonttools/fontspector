@@ -1,6 +1,6 @@
 [package]
 name = "fontspector"
-version = "1.9.1"
+version = "1.9.2"
 authors = ["Simon Cozens <simon@simon-cozens.org>"]
 edition = "2021"
 description = "Quality control for OpenType fonts"
@@ -42,7 +42,7 @@ profile-iso15008 = { path = "../profile-iso15008", version = "1.0.9", package = 
 profile-googlefonts = { path = "../profile-googlefonts", version = "1.10.2", package = "fontspector-profile-googlefonts", features = [
     "sourcefix",
 ] }
-profile-microsoft = { path = "../profile-microsoft", version = "^0.1.1", package = "fontspector-profile-microsoft", features = [
+profile-microsoft = { path = "../profile-microsoft", version = "^0.1.2", package = "fontspector-profile-microsoft", features = [
     "sourcefix",
 ] }
 # Monotype doesn't have any source fixes yet. I mean, neither do many

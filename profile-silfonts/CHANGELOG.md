@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.0.1 (2026-11-30)
+
+### Other
+
+ - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
+   * chore: Update *everyone*'s latest Cargo.toml versions
+   
+   * ci: Fix release infrastructure
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release.
+ - 20 days passed between releases.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
+    - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+</details>
+
 ## v1.0.0 (2026-11-10)
 
 ### Chore
@@ -38,13 +66,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    
    * chore: Oops dependency
  - <csr-id-142bcc6045a8dfd51f8102bac5cc6529cd728b05/> Release fontspector-profile-silfonts v1.0.0
+ - <csr-id-99bf1a29c96129562b832ac9e7816090449c2f1b/> Release fontspector-profile-silfonts v1.0.0
 
 ### Commit Statistics
 
 <csr-read-only-do-not-edit/>
 
- - 6 commits contributed to the release over the course of 11 calendar days.
- - 6 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 7 commits contributed to the release over the course of 11 calendar days.
+ - 7 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 5 unique issues were worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000), [#1016](https://github.com/fonttools/fontspector/issues/1016), [#1019](https://github.com/fonttools/fontspector/issues/1019), [#1022](https://github.com/fonttools/fontspector/issues/1022), [#985](https://github.com/fonttools/fontspector/issues/985)
 
 ### Commit Details
@@ -64,6 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
  * **[#985](https://github.com/fonttools/fontspector/issues/985)**
     - New SIL Fonts profile ([`6878a24`](https://github.com/fonttools/fontspector/commit/6878a244f9016417bc4b46673aa7e92e68fe767e))
  * **Uncategorized**
+    - Release fontspector-profile-silfonts v1.0.0 ([`99bf1a2`](https://github.com/fonttools/fontspector/commit/99bf1a29c96129562b832ac9e7816090449c2f1b))
     - Release fontspector-profile-silfonts v1.0.0 ([`142bcc6`](https://github.com/fonttools/fontspector/commit/142bcc6045a8dfd51f8102bac5cc6529cd728b05))
 </details>
 

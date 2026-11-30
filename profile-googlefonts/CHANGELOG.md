@@ -5,7 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.10.3 (2026-11-30)
+
+### Other
+
+ - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
+   * chore: Update *everyone*'s latest Cargo.toml versions
+   
+   * ci: Fix release infrastructure
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
+    - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+</details>
+
 ## v1.10.2 (2026-11-30)
+
+### Other
+
+ - <csr-id-37a2688810a60ccba3603d34794f2c1739842f82/> Release fontspector-profile-googlefonts v1.10.2
 
 ### Chore
 
@@ -43,9 +74,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 6 commits contributed to the release over the course of 13 calendar days.
+ - 7 commits contributed to the release over the course of 13 calendar days.
  - 20 days passed between releases.
- - 6 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 7 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 6 unique issues were worked on: [#1021](https://github.com/fonttools/fontspector/issues/1021), [#1031](https://github.com/fonttools/fontspector/issues/1031), [#1036](https://github.com/fonttools/fontspector/issues/1036), [#1049](https://github.com/fonttools/fontspector/issues/1049), [#1052](https://github.com/fonttools/fontspector/issues/1052), [#1055](https://github.com/fonttools/fontspector/issues/1055)
 
 ### Thanks Clippy
@@ -72,6 +103,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Port remaining tests to Rust ([`41384ac`](https://github.com/fonttools/fontspector/commit/41384ac69e6645bf485fe3bc17fda78b543d97b3))
  * **[#1055](https://github.com/fonttools/fontspector/issues/1055)**
     - Tiny cleanups ([`b68a4f0`](https://github.com/fonttools/fontspector/commit/b68a4f05e637d52f55778d83539980b93538bbc0))
+ * **Uncategorized**
+    - Release fontspector-profile-googlefonts v1.10.2 ([`37a2688`](https://github.com/fonttools/fontspector/commit/37a2688810a60ccba3603d34794f2c1739842f82))
 </details>
 
 ## v1.10.1 (2026-11-10)

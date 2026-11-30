@@ -5,32 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.9.1 (2026-11-11)
-
-### Chore
-
- - <csr-id-1614254ac809b94fc56987ae60f9ec0f728572fa/> Oops dependency
+## v1.9.2 (2026-11-30)
 
 ### Other
 
- - <csr-id-bf42b32d349e33d9f91ad87b78ab41614d5c344e/> Release fontspector-profile-microsoft v0.1.0
- - <csr-id-48e29ee72c0d32e4278e235056cbb24d8db9a207/> Various build improvements
-   * build: Remove old silfonts plugin binary
+ - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
+   * chore: Update *everyone*'s latest Cargo.toml versions
    
-   * build: Monotype plugin requires Microsoft plugin so it must be published
-   
-   * feat: Expose Microsoft profile
-   
-   * chore: Oops dependency
+   * ci: Fix release infrastructure
 
 ### Commit Statistics
 
 <csr-read-only-do-not-edit/>
 
- - 3 commits contributed to the release.
- - 1 day passed between releases.
- - 3 commits were understood as [conventional](https://www.conventionalcommits.org).
- - 2 unique issues were worked on: [#1019](https://github.com/fonttools/fontspector/issues/1019), [#1023](https://github.com/fonttools/fontspector/issues/1023)
+ - 1 commit contributed to the release.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
 
 ### Commit Details
 
@@ -38,12 +28,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <details><summary>view details</summary>
 
- * **[#1019](https://github.com/fonttools/fontspector/issues/1019)**
-    - Various build improvements ([`48e29ee`](https://github.com/fonttools/fontspector/commit/48e29ee72c0d32e4278e235056cbb24d8db9a207))
- * **[#1023](https://github.com/fonttools/fontspector/issues/1023)**
-    - Oops dependency ([`1614254`](https://github.com/fonttools/fontspector/commit/1614254ac809b94fc56987ae60f9ec0f728572fa))
- * **Uncategorized**
-    - Release fontspector-profile-microsoft v0.1.0 ([`bf42b32`](https://github.com/fonttools/fontspector/commit/bf42b32d349e33d9f91ad87b78ab41614d5c344e))
+ * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
+    - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+</details>
+
+## v1.9.1 (2026-11-10)
+
+### Chore
+
+ - <csr-id-72c96f7ba104074edfb9f5e52a682faaa13cd1bd/> Hide sourcefixes behind feature to slim deps
+   * chore: Lint fixups
+   
+   * chore: Hide sourcefixes behind feature to slim deps
+   
+   * chore: Work under unification
+ - <csr-id-9a27368ac36362dc40d10544cc292d3b48e964cb/> Bump zip dependency
+
+### Other
+
+ - <csr-id-5aa47748032622aef5a816d5489a1115dccbc1b5/> Build in core, not as a plugin
+   * build(silfonts): Build in core, not as a plugin
+   
+   * build(silfonts): Adapt to changes on main
+   
+   ---------
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 3 commits contributed to the release over the course of 10 calendar days.
+ - 32 days passed between releases.
+ - 3 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 3 unique issues were worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000), [#1016](https://github.com/fonttools/fontspector/issues/1016), [#993](https://github.com/fonttools/fontspector/issues/993)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1000](https://github.com/fonttools/fontspector/issues/1000)**
+    - Hide sourcefixes behind feature to slim deps ([`72c96f7`](https://github.com/fonttools/fontspector/commit/72c96f7ba104074edfb9f5e52a682faaa13cd1bd))
+ * **[#1016](https://github.com/fonttools/fontspector/issues/1016)**
+    - Build in core, not as a plugin ([`5aa4774`](https://github.com/fonttools/fontspector/commit/5aa47748032622aef5a816d5489a1115dccbc1b5))
+ * **[#993](https://github.com/fonttools/fontspector/issues/993)**
+    - Bump zip dependency ([`9a27368`](https://github.com/fonttools/fontspector/commit/9a27368ac36362dc40d10544cc292d3b48e964cb))
 </details>
 
 ## v1.9.0 (2026-10-09)

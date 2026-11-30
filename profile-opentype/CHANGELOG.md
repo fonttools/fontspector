@@ -5,7 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.9.1 (2026-11-30)
+
+### Other
+
+ - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
+   * chore: Update *everyone*'s latest Cargo.toml versions
+   
+   * ci: Fix release infrastructure
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
+    - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+</details>
+
 ## v1.9.0 (2026-11-30)
+
+### Other
+
+ - <csr-id-ad7d9ad03023544997efb1ce1607db60bcf9685b/> Release fontspector-profile-opentype v1.9.0, safety bump fontspector-hotfix v0.8.0
 
 ### Chore
 
@@ -44,9 +75,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 5 commits contributed to the release over the course of 18 calendar days.
+ - 6 commits contributed to the release over the course of 18 calendar days.
  - 20 days passed between releases.
- - 5 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 6 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 6 unique issues were worked on: [#1025](https://github.com/fonttools/fontspector/issues/1025), [#1033](https://github.com/fonttools/fontspector/issues/1033), [#1036](https://github.com/fonttools/fontspector/issues/1036), [#1044](https://github.com/fonttools/fontspector/issues/1044), [#1052](https://github.com/fonttools/fontspector/issues/1052), [#27](https://github.com/fonttools/fontspector/issues/27)
 
 ### Commit Details
@@ -67,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Port remaining tests to Rust ([`41384ac`](https://github.com/fonttools/fontspector/commit/41384ac69e6645bf485fe3bc17fda78b543d97b3))
  * **[#27](https://github.com/fonttools/fontspector/issues/27)**
     - Parse unique_name_ids and unique_name_id_pairs from config ([`dff27f2`](https://github.com/fonttools/fontspector/commit/dff27f201092c6d6d0f8359938f19c4f9cd7b26f))
+ * **Uncategorized**
+    - Release fontspector-profile-opentype v1.9.0, safety bump fontspector-hotfix v0.8.0 ([`ad7d9ad`](https://github.com/fonttools/fontspector/commit/ad7d9ad03023544997efb1ce1607db60bcf9685b))
 </details>
 
 ## v1.8.0 (2026-11-10)

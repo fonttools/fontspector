@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.8.1 (2026-11-30)
+
+### Other
+
+ - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
+   * chore: Update *everyone*'s latest Cargo.toml versions
+   
+   * ci: Fix release infrastructure
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
+    - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+</details>
+
 ## v0.8.0 (2026-11-30)
 
 ### Chore
@@ -14,14 +41,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Other
 
  - <csr-id-ad7d9ad03023544997efb1ce1607db60bcf9685b/> Release fontspector-profile-opentype v1.9.0, safety bump fontspector-hotfix v0.8.0
+ - <csr-id-dce49af9fedc880458813ffd0606911a1dcbb3de/> Release fontspector-hotfix v0.8.0
 
 ### Commit Statistics
 
 <csr-read-only-do-not-edit/>
 
- - 2 commits contributed to the release over the course of 13 calendar days.
+ - 3 commits contributed to the release over the course of 13 calendar days.
  - 20 days passed between releases.
- - 2 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 3 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 1 unique issue was worked on: [#1031](https://github.com/fonttools/fontspector/issues/1031)
 
 ### Thanks Clippy
@@ -39,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
  * **[#1031](https://github.com/fonttools/fontspector/issues/1031)**
     - Thanks clippy ([`a9ce32a`](https://github.com/fonttools/fontspector/commit/a9ce32aeb48256085710f8394834f7b69fb53bf7))
  * **Uncategorized**
+    - Release fontspector-hotfix v0.8.0 ([`dce49af`](https://github.com/fonttools/fontspector/commit/dce49af9fedc880458813ffd0606911a1dcbb3de))
     - Release fontspector-profile-opentype v1.9.0, safety bump fontspector-hotfix v0.8.0 ([`ad7d9ad`](https://github.com/fonttools/fontspector/commit/ad7d9ad03023544997efb1ce1607db60bcf9685b))
 </details>
 
