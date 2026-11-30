@@ -22,7 +22,7 @@ reqwest = { version = "0.12", features = ["blocking"] } # For fontdata namecheck
 interpolatable = { version = "2.0", features = [
     "fontations",
 ], optional = true } # For interpolation_issues
-fontspector-checkapi = { path = "../fontspector-checkapi", version = "1.0.0", features = [
+fontspector-checkapi = { path = "../fontspector-checkapi", version = "1.10.1", features = [
     "kurbo",
 ] }
 fontspector-checkhelper = { workspace = true }

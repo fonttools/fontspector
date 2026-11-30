@@ -30,6 +30,18 @@ jobs:
         run: |
           cargo test --verbose --workspace --exclude fontspector-web
 
+  dependency-versions:
+    name: Check workspace dependency versions
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - name: Check for missing or mismatched dependency versions
+        run: python3 scripts/publishable.py > /dev/null
+
   formatting:
     runs-on: ubuntu-latest
 

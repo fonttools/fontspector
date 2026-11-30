@@ -22,24 +22,24 @@ quote = "1.0"
 shadow-rs = "2.0.0"
 
 [dependencies]
-fontspector-checkapi = { path = "../fontspector-checkapi", version = "1.0.0", features = [
+fontspector-checkapi = { path = "../fontspector-checkapi", version = "1.10.1", features = [
     "clap",
     "sourcefix",
 ] }
 # These profiles are baked-in
-profile-universal = { path = "../profile-universal", version = "1.0.0", package = "fontspector-profile-universal", features = [
+profile-universal = { path = "../profile-universal", version = "1.10.1", package = "fontspector-profile-universal", features = [
     "sourcefix",
 ] }
-profile-fontwerk = { path = "../profile-fontwerk", version = "1.0.0", package = "fontspector-profile-fontwerk", features = [
+profile-fontwerk = { path = "../profile-fontwerk", version = "1.3.5", package = "fontspector-profile-fontwerk", features = [
     "sourcefix",
 ] }
-profile-opentype = { path = "../profile-opentype", version = "1.0.0", package = "fontspector-profile-opentype", features = [
+profile-opentype = { path = "../profile-opentype", version = "1.9.0", package = "fontspector-profile-opentype", features = [
     "sourcefix",
 ] }
-profile-iso15008 = { path = "../profile-iso15008", version = "1.0.0", package = "fontspector-profile-iso15008", features = [
+profile-iso15008 = { path = "../profile-iso15008", version = "1.0.9", package = "fontspector-profile-iso15008", features = [
     "sourcefix",
 ] }
-profile-googlefonts = { path = "../profile-googlefonts", version = "1.0.0", package = "fontspector-profile-googlefonts", features = [
+profile-googlefonts = { path = "../profile-googlefonts", version = "1.10.2", package = "fontspector-profile-googlefonts", features = [
     "sourcefix",
 ] }
 profile-microsoft = { path = "../profile-microsoft", version = "^0.1.1", package = "fontspector-profile-microsoft", features = [
@@ -47,7 +47,7 @@ profile-microsoft = { path = "../profile-microsoft", version = "^0.1.1", package
 ] }
 # Monotype doesn't have any source fixes yet. I mean, neither do many
 # others, but it doesn't even declare the feature.
-profile-monotype = { path = "../profile-monotype", version = "1.0.0", package = "fontspector-profile-monotype" }
+profile-monotype = { path = "../profile-monotype", version = "1.1.0", package = "fontspector-profile-monotype" }
 profile-silfonts = { path = "../profile-silfonts", version = "1.0.0", package = "fontspector-profile-silfonts", features = [
     "sourcefix",
 ] }

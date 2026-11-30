@@ -19,7 +19,7 @@ serde = { workspace = true }                            # For reading shaping ch
 chrono = { version = "0.4.38", optional = true } # For metadata date checks
 fontspector-checkapi = { path = "../fontspector-checkapi", features = [
     "kurbo",
-], version = "1.0.0" }
+], version = "1.10.1" }
 gf-metadata = { version = "0.2.0", optional = true }
 google-fonts-axisregistry = { version = "0.6" }
 google-fonts-languages = { version = "0", optional = true }

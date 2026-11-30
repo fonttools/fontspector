@@ -14,7 +14,7 @@ license = "Apache-2.0"
 [dependencies]
 fontspector-checkapi = { path = "../fontspector-checkapi", features = [
     "kurbo",
-], version = "1.0.0" }
+], version = "1.10.1" }
 fontspector-checkhelper = { workspace = true }
 skrifa = { workspace = true }
 write-fonts = { workspace = true }
