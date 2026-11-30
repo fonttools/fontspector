@@ -10,5 +10,6 @@
     {
       "matchPackageNames": ["read-fonts", "write-fonts", "skrifa"],
       "groupName": "fontations"
+    }
   ]
 }
