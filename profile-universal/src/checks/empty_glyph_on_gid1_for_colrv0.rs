@@ -52,7 +52,7 @@ mod tests {
 
     #[test]
     fn test_empty_glyph_pass_amiri() {
-        let testable = test_able("amiri/AmiriQuranColored.ttf");
+        let testable = test_able("color_fonts/AmiriQuranColored.ttf");
         let results = run_check(empty_glyph_on_gid1_for_colrv0, testable);
         assert_pass(&results);
     }

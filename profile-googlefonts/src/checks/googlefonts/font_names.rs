@@ -355,3 +355,301 @@ fn fix_font_names(
         Ok(FixResult::Fixed)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::font_names;
+    use fontspector_checkapi::{
+        codetesting::{
+            assert_pass, assert_results_contain, remove_name_entry, run_check, set_name_entry,
+            test_able,
+        },
+        StatusCode, Testable,
+    };
+    use skrifa::raw::types::NameId;
+
+    #[derive(Clone, Copy)]
+    enum Expected {
+        Pass,
+        Warn(&'static str),
+        Fail(&'static str),
+    }
+
+    struct Case {
+        file: &'static str,
+        mods: &'static [(u16, Option<&'static str>)],
+        expected: Expected,
+    }
+
+    const CASES: &[Case] = &[
+        Case {
+            file: "cabin/Cabin-Regular.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "cabin/Cabin-Regular.ttf",
+            mods: &[(1, Some("Wrong"))],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "overpassmono/OverpassMono-Regular.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "overpassmono/OverpassMono-Bold.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "overpassmono/OverpassMono-Regular.ttf",
+            mods: &[(1, Some("Foo"))],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "merriweather/Merriweather-Black.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "merriweather/Merriweather-LightItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "merriweather/Merriweather-LightItalic.ttf",
+            mods: &[(1, Some("Merriweather Light Italic"))],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "abeezee/ABeeZee-Regular.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-BlackItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-Black.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-BoldItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-Bold.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-ExtraBoldItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-ExtraBold.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-ExtraLightItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-ExtraLight.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-Italic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-LightItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-Light.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-MediumItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-Medium.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-Regular.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-SemiBoldItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-SemiBold.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-ThinItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-Thin.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "montserrat/Montserrat-ThinItalic.ttf",
+            mods: &[(2, Some("Not a proper style"))],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "cabin/Cabin-Bold.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "cabin/Cabin-Regular.ttf",
+            mods: &[(4, Some("Cabin"))],
+            expected: Expected::Warn("lacks-regular"),
+        },
+        Case {
+            file: "cabin/Cabin-BoldItalic.ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "cabin/Cabin-BoldItalic.ttf",
+            mods: &[(4, Some("Make it fail"))],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "montserrat/Montserrat-BoldItalic.ttf",
+            mods: &[(16, Some("Arbitrary name"))],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "montserrat/Montserrat-ExtraLight.ttf",
+            mods: &[(16, Some("Foo"))],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "montserrat/Montserrat-ExtraLight.ttf",
+            mods: &[(16, None)],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "montserrat/Montserrat-BoldItalic.ttf",
+            mods: &[(17, Some("Foo"))],
+            expected: Expected::Fail("unsupported-style"),
+        },
+        Case {
+            file: "montserrat/Montserrat-ExtraLight.ttf",
+            mods: &[(17, None)],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "montserrat/Montserrat-ExtraLight.ttf",
+            mods: &[(17, Some("Generic Name"))],
+            expected: Expected::Fail("unsupported-style"),
+        },
+        Case {
+            file: "cabinvf/Cabin[wdth,wght].ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "varfont/OpenSans[wdth,wght].ttf",
+            mods: &[(2, Some("Regular")), (17, Some("Light"))],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "varfont/OpenSans[wdth,wght].ttf",
+            mods: &[(2, Some("Regular")), (17, Some("Condensed Light"))],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "varfont/RobotoSerif[GRAD,opsz,wdth,wght].ttf",
+            mods: &[],
+            expected: Expected::Fail("bad-names"),
+        },
+        Case {
+            file: "varfont/RobotoSerif[GRAD,opsz,wdth,wght].ttf",
+            mods: &[
+                (1, Some("Roboto Serif")),
+                (2, Some("Regular")),
+                (4, Some("Roboto Serif Regular")),
+                (6, Some("RobotoSerif-Regular")),
+                (16, None),
+                (17, None),
+            ],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "varfont/Georama[wdth,wght].ttf",
+            mods: &[],
+            expected: Expected::Pass,
+        },
+        Case {
+            file: "varfont/Georama[wdth,wght].ttf",
+            mods: &[
+                (1, Some("Georama ExtraCondensed Thin")),
+                (2, Some("Regular")),
+                (16, Some("Georama")),
+                (17, Some("ExtraCondensed Thin")),
+            ],
+            expected: Expected::Pass,
+        },
+    ];
+
+    fn apply(testable: &mut Testable, mods: &[(u16, Option<&str>)]) {
+        for (name_id, value) in mods {
+            let name_id = NameId::new(*name_id);
+            match value {
+                Some(value) => {
+                    set_name_entry(testable, 3, 1, 0x0409, name_id, (*value).to_string())
+                }
+                None => remove_name_entry(testable, name_id),
+            }
+        }
+    }
+
+    #[test]
+    fn test_font_names() {
+        for case in CASES {
+            let mut testable = test_able(case.file);
+            apply(&mut testable, case.mods);
+            let results = run_check(font_names, testable);
+            match case.expected {
+                Expected::Pass => assert_pass(&results),
+                Expected::Warn(code) => {
+                    assert_results_contain(&results, StatusCode::Warn, Some(code.to_string()))
+                }
+                Expected::Fail(code) => {
+                    assert_results_contain(&results, StatusCode::Fail, Some(code.to_string()))
+                }
+            }
+        }
+    }
+}

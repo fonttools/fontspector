@@ -116,12 +116,56 @@ fn STAT_in_statics(t: &Testable, _context: &Context) -> CheckFnResult {
 #[cfg(test)]
 mod tests {
     use super::STAT_in_statics;
-    use fontspector_checkapi::codetesting::{assert_skip, run_check, test_able};
+    use fontspector_checkapi::{
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, assert_skip, run_check,
+            test_able,
+        },
+        StatusCode,
+    };
 
     #[test]
     fn test_STAT_in_statics_skip_no_stat() {
         let testable = test_able("cabin/Cabin-Regular.ttf");
         let results = run_check(STAT_in_statics, testable);
         assert_skip(&results);
+        assert_results_contain(&results, StatusCode::Skip, Some("no-stat".into()));
+        assert_messages_contain(&results, "No STAT table.");
+    }
+
+    #[test]
+    fn test_STAT_in_statics_variable_and_axis_value_counts() {
+        // Regenerate both static fixtures from the workspace root:
+        // from fontTools import subset
+        // from fontTools.ttLib import TTFont
+        // font = TTFont("fontspector-py/data/test/varfont/RobotoSerif[GRAD,opsz,wdth,wght].ttf")
+        // font.recalcTimestamp = False
+        // subsetter = subset.Subsetter()
+        // subsetter.populate(text="A")
+        // subsetter.subset(font)
+        // for tag in ("fvar", "gvar", "avar", "HVAR", "MVAR", "VVAR"):
+        //     if tag in font:
+        //         del font[tag]
+        // font.save("resources/test/varfont/RobotoSerif-static-multiple-stat.ttf")
+        // stat = font["STAT"].table
+        // stat.AxisValueArray.AxisValue = stat.AxisValueArray.AxisValue[:1]
+        // stat.AxisValueArray.AxisCount = 1
+        // font.save("resources/test/varfont/RobotoSerif-static-single-stat.ttf")
+        let variable = test_able("varfont/OpenSans[wdth,wght].ttf");
+        let results = run_check(STAT_in_statics, variable);
+        assert_results_contain(&results, StatusCode::Skip, Some("variable-font".into()));
+        assert_messages_contain(&results, "This is a variable font.");
+
+        let multiple = test_able("varfont/RobotoSerif-static-multiple-stat.ttf");
+        let results = run_check(STAT_in_statics, multiple);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("multiple-STAT-entries".into()),
+        );
+        assert_messages_contain(&results, "'wght' axis (9)");
+
+        let single = test_able("varfont/RobotoSerif-static-single-stat.ttf");
+        assert_pass(&run_check(STAT_in_statics, single));
     }
 }

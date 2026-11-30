@@ -94,9 +94,18 @@ pub fn run_check_with_config_and_network(
 
 /// Assert that a check passes
 ///
-/// Takes a `CheckResult` and asserts that the worst status is `Pass`
+/// Takes a `CheckResult` and asserts that the worst status is `Pass`.
+/// Informational results are ignored, as in FontBakery's `assert_PASS`.
 pub fn assert_pass(check_result: &Option<CheckResult>) {
-    let status = check_result.as_ref().unwrap().worst_status();
+    let status = check_result
+        .as_ref()
+        .unwrap()
+        .subresults
+        .iter()
+        .map(|subresult| subresult.severity)
+        .filter(|severity| *severity != StatusCode::Info)
+        .max()
+        .unwrap_or(StatusCode::Pass);
     assert_eq!(
         status,
         StatusCode::Pass,
@@ -418,6 +427,76 @@ pub fn set_weight_class(t: &mut Testable, weight_class: u16) -> Result<(), Fonts
     os2.us_weight_class = weight_class;
     t.set(f.rebuild_with_new_table(&os2)?);
     Ok(())
+}
+
+/// Modify a font's 'fvar' table (for testing purposes only).
+///
+/// The closure receives the owned write-fonts representation of the table; the
+/// font is rebuilt afterwards. The modified table must still be valid, for
+/// example with every instance record carrying a postScriptNameID if any do.
+pub fn modify_fvar(
+    font: &mut Testable,
+    modify: impl FnOnce(&mut write_fonts::tables::fvar::Fvar) -> Result<(), FontspectorError>,
+) -> Result<(), FontspectorError> {
+    let f = testfont!(font);
+    let mut fvar: write_fonts::tables::fvar::Fvar = f.font().fvar()?.to_owned_table();
+    modify(&mut fvar)?;
+    font.set(f.rebuild_with_new_table(&fvar)?);
+    Ok(())
+}
+
+/// Set the coordinate of an fvar named instance (for testing purposes only).
+pub fn set_fvar_instance_coordinate(
+    font: &mut Testable,
+    instance_index: usize,
+    axis_tag: &str,
+    value: f64,
+) -> Result<(), FontspectorError> {
+    let tag: skrifa::Tag = axis_tag
+        .parse()
+        .map_err(|_| FontspectorError::General(format!("Invalid axis tag '{axis_tag}'")))?;
+    modify_fvar(font, |fvar| {
+        let axis_index = fvar
+            .axis_instance_arrays
+            .axes
+            .iter()
+            .position(|axis| axis.axis_tag == tag)
+            .ok_or_else(|| FontspectorError::General(format!("No '{axis_tag}' axis in font")))?;
+        let instance = fvar
+            .axis_instance_arrays
+            .instances
+            .get_mut(instance_index)
+            .ok_or_else(|| FontspectorError::General("No such instance".to_string()))?;
+        *instance
+            .coordinates
+            .get_mut(axis_index)
+            .ok_or_else(|| FontspectorError::General("No such coordinate".to_string()))? =
+            write_fonts::types::Fixed::from_f64(value);
+        Ok::<(), FontspectorError>(())
+    })
+}
+
+/// Set (or clear) an fvar instance record's postScriptNameID (for testing purposes only).
+///
+/// `None` means "no PostScript name" and is written as 0xFFFF. write-fonts requires
+/// all instance records to include the field if any of them do, so the other records
+/// are filled with 0xFFFF as well.
+pub fn set_fvar_instance_postscript_name_id(
+    font: &mut Testable,
+    instance_index: usize,
+    name_id: Option<u16>,
+) -> Result<(), FontspectorError> {
+    modify_fvar(font, |fvar| {
+        for instance in fvar.axis_instance_arrays.instances.iter_mut() {
+            if instance.post_script_name_id.is_none() {
+                instance.post_script_name_id = Some(NameId::new(0xFFFF));
+            }
+        }
+        if let Some(instance) = fvar.axis_instance_arrays.instances.get_mut(instance_index) {
+            instance.post_script_name_id = Some(NameId::new(name_id.unwrap_or(0xFFFF)));
+        }
+        Ok(())
+    })
 }
 
 /// Manipulate a font by remapping a glyph (for testing purposes only)

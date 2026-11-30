@@ -31,13 +31,6 @@ jobs:
       - name: Run tests
         run: |
           cargo test --verbose --workspace --exclude fontspector-web
-          uv venv .venv
-          . .venv/bin/activate
-          uv pip install maturin pytest
-          cd fontspector-py
-          maturin build
-          uv pip install ../target/wheels/fontspector*.whl
-          uv run pytest tests --verbose
 
   formatting:
     runs-on: ubuntu-latest

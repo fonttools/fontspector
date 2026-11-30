@@ -49,12 +49,60 @@ fn distinct_instance_records(t: &Testable, _context: &Context) -> CheckFnResult 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fontspector_checkapi::codetesting::{assert_pass, run_check, test_able};
+    use fontspector_checkapi::{
+        codetesting::{assert_pass, assert_results_contain, modify_fvar, run_check, test_able},
+        StatusCode,
+    };
+
+    fn make_instance_a_copy_of(
+        fvar: &mut write_fonts::tables::fvar::Fvar,
+        target: usize,
+        source: usize,
+    ) {
+        let source = fvar
+            .axis_instance_arrays
+            .instances
+            .get(source)
+            .unwrap()
+            .clone();
+        let target = fvar.axis_instance_arrays.instances.get_mut(target).unwrap();
+        target.subfamily_name_id = source.subfamily_name_id;
+        target.coordinates = source.coordinates;
+    }
 
     #[test]
     fn test_distinct_instance_records_pass() {
         let testable = test_able("cabinvf/Cabin[wdth,wght].ttf");
         let result = run_check(distinct_instance_records, testable);
         assert_pass(&result);
+    }
+
+    #[test]
+    fn test_distinct_instance_records_repeated() {
+        let mut testable = test_able("cabinvf/Cabin[wdth,wght].ttf");
+
+        modify_fvar(&mut testable, |fvar| {
+            make_instance_a_copy_of(fvar, 1, 0);
+            Ok(())
+        })
+        .unwrap();
+        let result = run_check(distinct_instance_records, testable.clone());
+        assert_results_contain(
+            &result,
+            StatusCode::Warn,
+            Some("repeated-instance-record:Regular".to_string()),
+        );
+
+        modify_fvar(&mut testable, |fvar| {
+            make_instance_a_copy_of(fvar, 3, 2);
+            Ok(())
+        })
+        .unwrap();
+        let result = run_check(distinct_instance_records, testable);
+        assert_results_contain(
+            &result,
+            StatusCode::Warn,
+            Some("repeated-instance-record:SemiBold".to_string()),
+        );
     }
 }

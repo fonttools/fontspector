@@ -302,15 +302,37 @@ fn family_win_ascent_and_descent(c: &TestableCollection, _context: &Context) -> 
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
     use std::collections::HashMap;
 
     use super::family_win_ascent_and_descent;
     use fontspector_checkapi::{
         codetesting::{
-            assert_messages_contain, assert_results_contain, run_check_with_config, test_able,
+            assert_messages_contain, assert_pass, assert_results_contain, remove_table,
+            run_check_with_config, test_able,
         },
-        StatusCode, TestableCollection, TestableType,
+        CheckResult, FileTypeConvert, StatusCode, Testable, TestableCollection, TestableType, TTF,
     };
+    use skrifa::raw::TableProvider;
+    use write_fonts::{from_obj::ToOwnedTable, tables::os2::Os2};
+
+    fn run(fonts: Vec<Testable>) -> Option<CheckResult> {
+        let collection = TestableCollection::from_testables(fonts, None);
+        run_check_with_config(
+            family_win_ascent_and_descent,
+            TestableType::Collection(&collection),
+            HashMap::new(),
+        )
+    }
+
+    fn set_win_metrics(font: &mut Testable, ascent: u16, descent: u16) {
+        let f = TTF.from_testable(font).unwrap();
+        let mut os2: Os2 = f.font().os2().unwrap().to_owned_table();
+        os2.us_win_ascent = ascent;
+        os2.us_win_descent = descent;
+        font.set(f.rebuild_with_new_table(&os2).unwrap());
+    }
 
     #[test]
     fn test_family_win_ascent_descent_fail() {
@@ -322,6 +344,66 @@ mod tests {
             HashMap::new(),
         );
         assert_results_contain(&results, StatusCode::Fail, Some("ascent".to_string()));
+        assert_messages_contain(
+            &results,
+            "OS/2.usWinAscent value should be equal or greater than 880, but got 776 instead. The highest point is in glyph 'uni030A.cap'.",
+        );
+    }
+
+    #[test]
+    fn test_family_win_ascent_descent_family() {
+        let fonts = [
+            "mada/Mada-Regular.ttf",
+            "mada/Mada-Black.ttf",
+            "mada/Mada-Bold.ttf",
+            "mada/Mada-ExtraLight.ttf",
+            "mada/Mada-Light.ttf",
+            "mada/Mada-Medium.ttf",
+            "mada/Mada-SemiBold.ttf",
+        ]
+        .into_iter()
+        .map(test_able)
+        .collect();
+        let results = run(fonts);
+        assert_results_contain(&results, StatusCode::Fail, Some("ascent".into()));
+        assert_results_contain(&results, StatusCode::Fail, Some("descent".into()));
+        assert_messages_contain(
+            &results,
+            "OS/2.usWinAscent value should be equal or greater than 918, but got 776 instead. The highest point is in glyph 'uni06D3'.",
+        );
+        assert_messages_contain(
+            &results,
+            "OS/2.usWinDescent value should be equal or greater than 406, but got 322 instead. The lowest point is in glyph 'uni0646'.",
+        );
+    }
+
+    #[test]
+    fn test_family_win_metrics_boundaries_and_missing_os2() {
+        let mut font = test_able("mada/Mada-Regular.ttf");
+        set_win_metrics(&mut font, 880, 322);
+        assert_pass(&run(vec![font.clone()]));
+
+        set_win_metrics(&mut font, 1760, 584);
+        assert_pass(&run(vec![font.clone()]));
+
+        set_win_metrics(&mut font, 1761, 322);
+        let results = run(vec![font.clone()]);
+        assert_results_contain(&results, StatusCode::Fail, Some("ascent".into()));
+        assert_messages_contain(
+            &results,
+            "OS/2.usWinAscent value 1761 is too large. It should be less than double the yMax. Current yMax value is 880.",
+        );
+
+        set_win_metrics(&mut font, 880, 585);
+        let results = run(vec![font.clone()]);
+        assert_results_contain(&results, StatusCode::Fail, Some("descent".into()));
+        assert_messages_contain(
+            &results,
+            "OS/2.usWinDescent value 585 is too large. It should be less than double the yMin. Current absolute yMin value is 292.",
+        );
+
+        remove_table(&mut font, b"OS/2");
+        assert_eq!(run(vec![font]).unwrap().worst_status(), StatusCode::Error);
     }
 
     #[test]

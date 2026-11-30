@@ -108,17 +108,28 @@ fn fix_os2_metrics_match_hhea(
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::unwrap_used)]
+
     use super::os2_metrics_match_hhea;
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
-        StatusCode,
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, remove_table, run_check,
+            test_able,
+        },
+        FileTypeConvert, StatusCode, TTF,
     };
+    use skrifa::raw::TableProvider;
+    use write_fonts::{from_obj::ToOwnedTable, tables::os2::Os2};
 
     #[test]
     fn test_os2_metrics_match_hhea_fail_linegap() {
         let testable = test_able("mada/Mada-Regular.ttf");
         let results = run_check(os2_metrics_match_hhea, testable);
         assert_results_contain(&results, StatusCode::Fail, Some("lineGap".to_string()));
+        assert_messages_contain(
+            &results,
+            "OS/2 sTypoLineGap (100) and hhea lineGap (96) must be equal.",
+        );
     }
 
     #[test]
@@ -126,5 +137,33 @@ mod tests {
         let testable = test_able("mada/Mada-Black.ttf");
         let results = run_check(os2_metrics_match_hhea, testable);
         assert_pass(&results);
+    }
+
+    #[test]
+    fn test_os2_metrics_mismatches_and_missing_table() {
+        let mut testable = test_able("mada/Mada-Black.ttf");
+        let font = TTF.from_testable(&testable).unwrap();
+        let hhea = font.font().hhea().unwrap();
+        let descent = hhea.descender().to_i16();
+        let mut os2: Os2 = font.font().os2().unwrap().to_owned_table();
+        os2.s_typo_ascender = hhea.ascender().to_i16() + 1;
+        testable.set(font.rebuild_with_new_table(&os2).unwrap());
+        let results = run_check(os2_metrics_match_hhea, testable.clone());
+        assert_results_contain(&results, StatusCode::Fail, Some("ascender".into()));
+
+        os2.s_typo_ascender -= 1;
+        os2.s_typo_descender = descent + 1;
+        let font = TTF.from_testable(&testable).unwrap();
+        testable.set(font.rebuild_with_new_table(&os2).unwrap());
+        let results = run_check(os2_metrics_match_hhea, testable.clone());
+        assert_results_contain(&results, StatusCode::Fail, Some("descender".into()));
+
+        remove_table(&mut testable, b"OS/2");
+        assert_eq!(
+            run_check(os2_metrics_match_hhea, testable)
+                .unwrap()
+                .worst_status(),
+            StatusCode::Error
+        );
     }
 }

@@ -364,7 +364,7 @@ fn grovel_item_variation_store(
 mod tests {
     use super::varfont_duplexed_axis_reflow;
     use fontspector_checkapi::{
-        codetesting::{assert_results_contain, run_check, test_able},
+        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
         StatusCode,
     };
 
@@ -377,6 +377,35 @@ mod tests {
             StatusCode::Fail,
             Some("grad-causes-reflow".to_string()),
         );
+    }
+
+    #[test]
+    fn test_duplexed_axis_reflow_kerning_and_no_reflow() {
+        // Regenerate the two BadGrades fixtures from the workspace root:
+        // from fontTools.ttLib import TTFont
+        // font = TTFont("resources/test/BadGrades/BadGrades-VF.ttf")
+        // for variations in font["gvar"].variations.values():
+        //     for variation in variations:
+        //         if "GRAD" in variation.axes and variation.coordinates:
+        //             variation.coordinates = variation.coordinates[:-4] + [(0, 0)] * 4
+        // font.save("resources/test/BadGrades/BadGrades-no-advance-reflow.ttf")
+        // font["GPOS"].table.LookupList.Lookup = []
+        // font.save("resources/test/BadGrades/BadGrades-no-reflow.ttf")
+        let testable = test_able("BadGrades/BadGrades-no-advance-reflow.ttf");
+        let results = run_check(varfont_duplexed_axis_reflow, testable);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("duplexed-kern-causes-reflow".to_string()),
+        );
+        assert!(results.as_ref().is_some_and(|result| result
+            .subresults
+            .iter()
+            .all(|status| status.code.as_deref() != Some("grad-causes-reflow"))));
+
+        let testable = test_able("BadGrades/BadGrades-no-reflow.ttf");
+        let results = run_check(varfont_duplexed_axis_reflow, testable);
+        assert_pass(&results);
     }
 
     #[test]

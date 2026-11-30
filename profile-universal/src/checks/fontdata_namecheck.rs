@@ -73,3 +73,27 @@ Please visit {NAMECHECK_URL} for more info."#
         Status::just_one_pass()
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use fontspector_checkapi::{
+        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
+        StatusCode,
+    };
+
+    #[test]
+    #[ignore = "The namecheck service is unreliable"]
+    fn test_fontdata_namecheck() {
+        let used = test_able("cabin/Cabin-Regular.ttf");
+        let results = run_check(super::fontdata_namecheck, used);
+        assert_results_contain(
+            &results,
+            StatusCode::Info,
+            Some("name-collision".to_string()),
+        );
+
+        let unique = test_able("familysans/FamilySans-Regular.ttf");
+        let results = run_check(super::fontdata_namecheck, unique);
+        assert_pass(&results);
+    }
+}
