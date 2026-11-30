@@ -2009,9 +2009,9 @@ dependencies = [
 
 [[package]]
 name = "google-fonts-axisregistry"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8c2667c477af5fd4c531ff14a8f8a64a552519014b2406d9bf661a8063e49b7"
+checksum = "192dbf5ba955b6f7c1902748e43cbfc2332d2a619716aec6d5164c55f6ffae29"
 dependencies = [
  "bytes",
  "gf-metadata",
