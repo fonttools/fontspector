@@ -142,3 +142,205 @@ fn fix_fvar_instances(
     t.set(new_binary);
     Ok(FixResult::Fixed)
 }
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::fvar_instances;
+    use fontspector_checkapi::{
+        codetesting::{
+            assert_pass, assert_results_contain, assert_skip, modify_fvar, run_check,
+            set_fvar_instance_coordinate, set_name_entry, test_able,
+        },
+        StatusCode,
+    };
+    use skrifa::raw::types::NameId;
+    use write_fonts::{
+        tables::fvar::{InstanceRecord, VariationAxisRecord},
+        types::{Fixed, Tag},
+    };
+
+    fn add_morf_axis(testable: &mut fontspector_checkapi::Testable) {
+        modify_fvar(testable, |fvar| {
+            fvar.axis_instance_arrays.axes.push(VariationAxisRecord {
+                axis_tag: Tag::new(b"MORF"),
+                min_value: Fixed::from_f64(0.0),
+                default_value: Fixed::from_f64(0.0),
+                max_value: Fixed::from_f64(100.0),
+                flags: 0,
+                axis_name_id: NameId::new(300),
+            });
+            for instance in fvar.axis_instance_arrays.instances.iter_mut() {
+                instance.coordinates.push(Fixed::from_f64(0.0));
+            }
+            Ok(())
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn test_fvar_instances_bad_name_and_missing_instances() {
+        let mut testable = test_able("cabinvf/Cabin[wdth,wght].ttf");
+        assert_pass(&run_check(fvar_instances, testable.clone()));
+
+        set_name_entry(
+            &mut testable,
+            3,
+            1,
+            0x0409,
+            NameId::new(258),
+            "foo".to_string(),
+        );
+        let results = run_check(fvar_instances, testable.clone());
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-fvar-instances".to_string()),
+        );
+
+        set_name_entry(
+            &mut testable,
+            3,
+            1,
+            0x0409,
+            NameId::new(258),
+            "Regular".to_string(),
+        );
+        assert_pass(&run_check(fvar_instances, testable.clone()));
+
+        modify_fvar(&mut testable, |fvar| {
+            fvar.axis_instance_arrays.instances.clear();
+            Ok(())
+        })
+        .unwrap();
+        let results = run_check(fvar_instances, testable);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-fvar-instances".to_string()),
+        );
+    }
+
+    #[test]
+    fn test_fvar_instances_markazi_coordinates() {
+        let mut testable = test_able("broken_markazitext/MarkaziText-VF.ttf");
+        let results = run_check(fvar_instances, testable.clone());
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-fvar-instances".to_string()),
+        );
+
+        for (index, wght) in [400.0, 500.0, 600.0, 700.0].into_iter().enumerate() {
+            set_fvar_instance_coordinate(&mut testable, index, "wght", wght).unwrap();
+        }
+        assert_pass(&run_check(fvar_instances, testable));
+    }
+
+    #[test]
+    fn test_fvar_instances_oswald_names_and_morf() {
+        let mut testable = test_able("varfont/Oswald-VF.ttf");
+        assert_pass(&run_check(fvar_instances, testable.clone()));
+
+        // Zero all instance coordinates.
+        let mut zeroed = testable.clone();
+        modify_fvar(&mut zeroed, |fvar| {
+            for instance in fvar.axis_instance_arrays.instances.iter_mut() {
+                for coordinate in instance.coordinates.iter_mut() {
+                    *coordinate = Fixed::from_f64(0.0);
+                }
+            }
+            Ok(())
+        })
+        .unwrap();
+        let results = run_check(fvar_instances, zeroed);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-fvar-instances".to_string()),
+        );
+
+        modify_fvar(&mut testable, |fvar| {
+            for instance in fvar.axis_instance_arrays.instances.iter_mut() {
+                instance.subfamily_name_id = NameId::new(300);
+            }
+            Ok(())
+        })
+        .unwrap();
+        set_name_entry(
+            &mut testable,
+            3,
+            1,
+            0x0409,
+            NameId::new(300),
+            "ExtraBlack Condensed 300pt".to_string(),
+        );
+        let results = run_check(fvar_instances, testable);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-fvar-instances".to_string()),
+        );
+
+        // Fonts with a MORF axis are allowed custom instances.
+        let mut morf = test_able("varfont/Oswald-VF.ttf");
+        add_morf_axis(&mut morf);
+        assert_skip(&run_check(fvar_instances, morf));
+    }
+
+    #[test]
+    fn test_fvar_instances_cabin_family() {
+        let results = run_check(fvar_instances, test_able("cabinvfbeta/CabinVFBeta.ttf"));
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-fvar-instances".to_string()),
+        );
+
+        assert_pass(&run_check(
+            fvar_instances,
+            test_able("cabinvf/Cabin[wdth,wght].ttf"),
+        ));
+        assert_pass(&run_check(
+            fvar_instances,
+            test_able("cabinvf/Cabin-Italic[wdth,wght].ttf"),
+        ));
+
+        // Add an instance which is not a multiple of 100.
+        let mut testable = test_able("cabinvf/Cabin[wdth,wght].ttf");
+        modify_fvar(&mut testable, |fvar| {
+            let axes = &fvar.axis_instance_arrays.axes;
+            let mut coordinates = vec![Fixed::from_f64(0.0); axes.len()];
+            for (slot, axis) in coordinates.iter_mut().zip(axes) {
+                if axis.axis_tag == Tag::new(b"wght") {
+                    *slot = Fixed::from_f64(450.0);
+                } else if axis.axis_tag == Tag::new(b"wdth") {
+                    *slot = Fixed::from_f64(100.0);
+                }
+            }
+            fvar.axis_instance_arrays.instances.push(InstanceRecord {
+                subfamily_name_id: NameId::new(300),
+                flags: 0,
+                coordinates,
+                post_script_name_id: None,
+            });
+            Ok(())
+        })
+        .unwrap();
+        set_name_entry(
+            &mut testable,
+            3,
+            1,
+            0x0409,
+            NameId::new(300),
+            "Book".to_string(),
+        );
+        let results = run_check(fvar_instances, testable);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-fvar-instances".to_string()),
+        );
+    }
+}

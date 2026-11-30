@@ -201,3 +201,51 @@ fn compulsory_axis_values(t: &Testable, _context: &Context) -> CheckFnResult {
     }
     return_result(problems)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::compulsory_axis_values;
+    use fontspector_checkapi::codetesting::{
+        assert_pass, assert_results_contain, run_check, test_able,
+    };
+    use fontspector_checkapi::StatusCode;
+
+    #[test]
+    fn test_compulsory_axis_values() {
+        let results = run_check(
+            compulsory_axis_values,
+            test_able("cabinvf/Cabin[wdth,wght].ttf"),
+        );
+        assert_results_contain(&results, StatusCode::Fail, Some("bad-axis-values".into()));
+
+        // Regenerate the fixture from the workspace root:
+        // from fontTools.ttLib import TTFont
+        // from fontTools.otlLib.builder import buildStatTable
+        // font = TTFont("resources/test/cabinvf/Cabin[wdth,wght].ttf")
+        // font.recalcTimestamp = False
+        // buildStatTable(
+        //     font,
+        //     [
+        //         {"name": "Weight", "tag": "wght", "values": [
+        //             {"value": 400, "name": "Regular", "linkedValue": 700.0, "flags": 0x2},
+        //             {"value": 500, "name": "Medium"},
+        //             {"value": 600, "name": "SemiBold"},
+        //             {"value": 700, "name": "Bold"},
+        //         ]},
+        //         {"name": "Width", "tag": "wdth", "values": [
+        //             {"value": 75, "name": "Condensed"},
+        //             {"value": 87.5, "name": "SemiCondensed"},
+        //             {"value": 100, "name": "Normal", "flags": 0x2},
+        //         ]},
+        //         {"name": "Italic", "tag": "ital", "values": [
+        //             {"value": 0.0, "name": "Normal", "linkedValue": 1.0, "flags": 0x2},
+        //         ]},
+        //     ],
+        // )
+        // font.save("resources/test/cabinvf/Cabin-with-STAT.ttf")
+        assert_pass(&run_check(
+            compulsory_axis_values,
+            test_able("cabinvf/Cabin-with-STAT.ttf"),
+        ));
+    }
+}

@@ -68,11 +68,17 @@ fn whitespace_ink(t: &Testable, context: &Context) -> CheckFnResult {
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
     use fontspector_checkapi::codetesting::{
-        assert_pass, assert_results_contain, remap_glyph, run_check, test_able,
+        assert_pass, assert_results_contain, glyph_id_for_name, remap_glyph, run_check, set_glyph,
+        test_able,
     };
 
-    use fontspector_checkapi::StatusCode;
+    use fontspector_checkapi::{FileTypeConvert, StatusCode, TTF};
+    use write_fonts::tables::glyf::{
+        Anchor, Bbox, Component, ComponentFlags, CompositeGlyph, Glyph, Transform,
+    };
 
     use super::whitespace_ink;
 
@@ -98,5 +104,25 @@ mod tests {
         remap_glyph(&mut testable, 0x0020, "scedilla").expect("remap failed");
         let results = run_check(whitespace_ink, testable);
         assert_results_contain(&results, StatusCode::Fail, Some("has-ink".to_string()));
+    }
+
+    #[test]
+    fn test_empty_composite_whitespace() {
+        let mut testable = test_able("nunito/Nunito-Regular.ttf");
+        let font = TTF.from_testable(&testable).unwrap();
+        let space = glyph_id_for_name(&font, "space").unwrap();
+        let component = Component::new(
+            space,
+            Anchor::Offset { x: 0, y: 0 },
+            Transform::default(),
+            ComponentFlags::default(),
+        );
+        let composite = Glyph::Composite(CompositeGlyph::new(component, Bbox::default()));
+        set_glyph(&mut testable, "uni200B", &composite).unwrap();
+
+        assert_pass(&run_check(whitespace_ink, testable.clone()));
+        remap_glyph(&mut testable, 0x0020, "scedilla").unwrap();
+        let results = run_check(whitespace_ink, testable);
+        assert_results_contain(&results, StatusCode::Fail, Some("has-ink".into()));
     }
 }

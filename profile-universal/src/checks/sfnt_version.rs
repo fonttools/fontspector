@@ -55,7 +55,12 @@ fn sfnt_version(t: &Testable, _context: &Context) -> CheckFnResult {
 #[cfg(test)]
 mod tests {
     use super::sfnt_version;
-    use fontspector_checkapi::codetesting::{assert_pass, run_check, test_able};
+    use fontspector_checkapi::{
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, run_check, test_able,
+        },
+        StatusCode,
+    };
 
     #[test]
     fn test_sfnt_version_ttf_pass() {
@@ -69,5 +74,48 @@ mod tests {
         let testable = test_able("source-sans-pro/OTF/SourceSansPro-Regular.otf");
         let results = run_check(sfnt_version, testable);
         assert_pass(&results);
+    }
+
+    #[test]
+    fn test_sfnt_version_truetype_cff_and_cff2() {
+        // Regenerate each wrong-sfnt fixture from its corresponding original:
+        // from fontTools.ttLib import TTFont
+        // for source, dest, version in [
+        //     ("resources/test/cabinvf/Cabin[wdth,wght].ttf",
+        //      "resources/test/cabinvf/Cabin-wrong-sfnt.ttf", "OTTO"),
+        //     ("resources/test/source-sans-pro/OTF/SourceSansPro-Bold.otf",
+        //      "resources/test/source-sans-pro/OTF/SourceSansPro-Bold-wrong-sfnt.otf", "\x00\x01\x00\x00"),
+        //     ("resources/test/source-sans-pro/VAR/SourceSansVariable-Roman.otf",
+        //      "resources/test/source-sans-pro/VAR/SourceSansVariable-Roman-wrong-sfnt.otf", "\x00\x01\x00\x00"),
+        // ]:
+        //     font = TTFont(source)
+        //     font.recalcTimestamp = False
+        //     font.sfntVersion = version
+        //     font.save(dest)
+        for (good, bad, code, message) in [
+            (
+                "cabinvf/Cabin[wdth,wght].ttf",
+                "cabinvf/Cabin-wrong-sfnt.ttf",
+                "wrong-sfnt-version-ttf",
+                "Font with TrueType outlines has incorrect sfntVersion value: 'OTTO'",
+            ),
+            (
+                "source-sans-pro/OTF/SourceSansPro-Bold.otf",
+                "source-sans-pro/OTF/SourceSansPro-Bold-wrong-sfnt.otf",
+                "wrong-sfnt-version-cff",
+                "Font with CFF data has incorrect sfntVersion value: '\\x00\\x01\\x00\\x00'",
+            ),
+            (
+                "source-sans-pro/VAR/SourceSansVariable-Roman.otf",
+                "source-sans-pro/VAR/SourceSansVariable-Roman-wrong-sfnt.otf",
+                "wrong-sfnt-version-cff",
+                "Font with CFF data has incorrect sfntVersion value: '\\x00\\x01\\x00\\x00'",
+            ),
+        ] {
+            assert_pass(&run_check(sfnt_version, test_able(good)));
+            let results = run_check(sfnt_version, test_able(bad));
+            assert_results_contain(&results, StatusCode::Fail, Some(code.into()));
+            assert_messages_contain(&results, message);
+        }
     }
 }

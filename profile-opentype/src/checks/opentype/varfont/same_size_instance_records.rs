@@ -38,3 +38,61 @@ fn same_size_instance_records(t: &Testable, _context: &Context) -> CheckFnResult
         Status::just_one_pass()
     })
 }
+
+#[allow(clippy::unwrap_used, clippy::expect_used)]
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use fontspector_checkapi::{
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, modify_fvar, run_check,
+            set_fvar_instance_postscript_name_id, test_able,
+        },
+        StatusCode,
+    };
+
+    #[test]
+    fn test_same_size_instance_records() {
+        let mut testable = test_able("cabinvf/Cabin[wdth,wght].ttf");
+        assert_pass(&run_check(same_size_instance_records, testable.clone()));
+
+        // One instance has a PostScript name, the others have none.
+        set_fvar_instance_postscript_name_id(&mut testable, 0, Some(256)).unwrap();
+        let results = run_check(same_size_instance_records, testable.clone());
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("different-size-instance-records".to_string()),
+        );
+        assert_messages_contain(&results, "Instance records don't all have the same size.");
+
+        // Give every instance a PostScript name.
+        for (index, name_id) in [(1, 356), (2, 456), (3, 556)] {
+            set_fvar_instance_postscript_name_id(&mut testable, index, Some(name_id)).unwrap();
+        }
+        assert_pass(&run_check(same_size_instance_records, testable.clone()));
+
+        // Remove the PostScript name from two of the instances.
+        set_fvar_instance_postscript_name_id(&mut testable, 0, None).unwrap();
+        set_fvar_instance_postscript_name_id(&mut testable, 2, None).unwrap();
+        let results = run_check(same_size_instance_records, testable.clone());
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("different-size-instance-records".to_string()),
+        );
+
+        modify_fvar(&mut testable, |fvar| {
+            fvar.axis_instance_arrays.instances.clear();
+            Ok(())
+        })
+        .unwrap();
+        let results = run_check(same_size_instance_records, testable);
+        assert_results_contain(
+            &results,
+            StatusCode::Skip,
+            Some("no-instance-records".to_string()),
+        );
+        assert_messages_contain(&results, "Font has no instance records.");
+    }
+}

@@ -58,7 +58,9 @@ fn color_fonts(t: &Testable, _context: &Context) -> CheckFnResult {
 mod tests {
     use super::color_fonts;
     use fontspector_checkapi::{
-        codetesting::{add_table, assert_pass, assert_results_contain, run_check, test_able},
+        codetesting::{
+            add_table, assert_pass, assert_results_contain, remove_table, run_check, test_able,
+        },
         StatusCode,
     };
 
@@ -78,6 +80,31 @@ mod tests {
     }
 
     #[test]
+    fn test_color_fonts_colrv1_variable_with_svg_fail() {
+        let mut testable = test_able("color_fonts/noto-glyf_colr_1.ttf");
+        add_table(&mut testable, b"fvar");
+        add_table(&mut testable, b"SVG ");
+        let results = run_check(color_fonts, testable);
+        assert_results_contain(&results, StatusCode::Fail, Some("variable-svg".to_string()));
+    }
+
+    #[test]
+    fn test_color_fonts_colrv1_static_with_svg_pass() {
+        let mut testable = test_able("color_fonts/noto-glyf_colr_1.ttf");
+        add_table(&mut testable, b"SVG ");
+        let results = run_check(color_fonts, testable);
+        assert_pass(&results);
+    }
+
+    #[test]
+    fn test_color_fonts_colrv0_with_svg_fail() {
+        let mut testable = test_able("color_fonts/AmiriQuranColored.ttf");
+        add_table(&mut testable, b"SVG ");
+        let results = run_check(color_fonts, testable);
+        assert_results_contain(&results, StatusCode::Fail, Some("drop-svg".to_string()));
+    }
+
+    #[test]
     fn test_color_fonts_no_color_tables_pass() {
         let testable = test_able("cabin/Cabin-Regular.ttf");
         let results = run_check(color_fonts, testable);
@@ -90,5 +117,18 @@ mod tests {
         add_table(&mut testable, b"SVG ");
         let results = run_check(color_fonts, testable);
         assert_results_contain(&results, StatusCode::Fail, Some("add-colr".to_string()));
+    }
+
+    #[test]
+    fn test_color_fonts_remove_colr_and_svg() {
+        let mut testable = test_able("color_fonts/noto-glyf_colr_1.ttf");
+        remove_table(&mut testable, b"COLR");
+        add_table(&mut testable, b"SVG ");
+        let results = run_check(color_fonts, testable.clone());
+        assert_results_contain(&results, StatusCode::Fail, Some("add-colr".to_string()));
+
+        remove_table(&mut testable, b"SVG ");
+        let results = run_check(color_fonts, testable);
+        assert_pass(&results);
     }
 }

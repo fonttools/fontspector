@@ -105,8 +105,14 @@ mod tests {
 
     use super::linegaps;
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
-        StatusCode,
+        codetesting::{assert_pass, assert_results_contain, remove_table, run_check, test_able},
+        FileTypeConvert, StatusCode, TTF,
+    };
+    use skrifa::raw::TableProvider;
+    use write_fonts::{
+        from_obj::ToOwnedTable,
+        tables::{hhea::Hhea, os2::Os2},
+        FontBuilder,
     };
 
     #[test]
@@ -122,5 +128,52 @@ mod tests {
         super::fix_linegaps(&mut testable, None).unwrap();
         let results = run_check(linegaps, testable);
         assert_pass(&results);
+    }
+
+    #[test]
+    fn test_linegaps_independently_and_missing_os2() {
+        let mut testable = test_able("mada/Mada-Regular.ttf");
+        let font = TTF.from_testable(&testable).unwrap();
+        let mut os2: Os2 = font.font().os2().unwrap().to_owned_table();
+        let mut hhea: Hhea = font.font().hhea().unwrap().to_owned_table();
+        os2.s_typo_line_gap = 0;
+        hhea.line_gap = 1.into();
+        testable.set(
+            FontBuilder::new()
+                .add_table(&os2)
+                .unwrap()
+                .add_table(&hhea)
+                .unwrap()
+                .copy_missing_tables(font.font())
+                .build(),
+        );
+        let results = run_check(linegaps, testable.clone());
+        assert_results_contain(&results, StatusCode::Warn, Some("hhea".into()));
+
+        let font = TTF.from_testable(&testable).unwrap();
+        os2.s_typo_line_gap = 1;
+        hhea.line_gap = 0.into();
+        testable.set(
+            FontBuilder::new()
+                .add_table(&os2)
+                .unwrap()
+                .add_table(&hhea)
+                .unwrap()
+                .copy_missing_tables(font.font())
+                .build(),
+        );
+        let results = run_check(linegaps, testable.clone());
+        assert_results_contain(&results, StatusCode::Warn, Some("OS/2".into()));
+
+        let font = TTF.from_testable(&testable).unwrap();
+        os2.s_typo_line_gap = 0;
+        testable.set(font.rebuild_with_new_table(&os2).unwrap());
+        assert_pass(&run_check(linegaps, testable.clone()));
+
+        remove_table(&mut testable, b"OS/2");
+        assert_eq!(
+            run_check(linegaps, testable).unwrap().worst_status(),
+            StatusCode::Error
+        );
     }
 }

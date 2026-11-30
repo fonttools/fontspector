@@ -40,3 +40,43 @@ fn family_axis_ranges(c: &TestableCollection, context: &Context) -> CheckFnResul
         StatusCode::Fail,
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::*;
+    use fontspector_checkapi::{
+        codetesting::{assert_pass, assert_results_contain, run_check_with_config, test_able},
+        Testable, TestableCollection, TestableType,
+    };
+
+    fn run(fonts: Vec<Testable>) -> Option<fontspector_checkapi::CheckResult> {
+        let collection = TestableCollection::from_testables(fonts, None);
+        run_check_with_config(
+            family_axis_ranges,
+            TestableType::Collection(&collection),
+            HashMap::new(),
+        )
+    }
+
+    #[test]
+    fn test_family_axis_ranges() {
+        let mono = vec![
+            test_able("ubuntusansmono/UbuntuMono[wght].ttf"),
+            test_able("ubuntusansmono/UbuntuMono-Italic[wght].ttf"),
+        ];
+        let results = run(mono);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("axis-range-mismatch".to_string()),
+        );
+
+        let cabin = vec![
+            test_able("cabinvf/Cabin[wdth,wght].ttf"),
+            test_able("cabinvf/Cabin-Italic[wdth,wght].ttf"),
+        ];
+        assert_pass(&run(cabin));
+    }
+}

@@ -67,7 +67,10 @@ fn match_familyname_fullfont(t: &Testable, _context: &Context) -> CheckFnResult 
 mod tests {
     use super::*;
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, run_check, set_name_entry, test_able},
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, run_check,
+            set_name_entry, test_able,
+        },
         StatusCode,
     };
     use skrifa::raw::types::NameId;
@@ -95,6 +98,10 @@ mod tests {
             &result,
             StatusCode::Fail,
             Some("mismatch-font-names".to_string()),
+        );
+        assert_messages_contain(
+            &result,
+            "Full font name 'bad-prefixMada' does not start with the family name 'Mada'",
         );
     }
 

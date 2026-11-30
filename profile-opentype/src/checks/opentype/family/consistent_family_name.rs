@@ -78,3 +78,94 @@ fn consistent_family_name(c: &TestableCollection, context: &Context) -> CheckFnR
     }
     return_result(problems)
 }
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use std::collections::HashMap;
+
+    use super::*;
+    use fontspector_checkapi::{
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, run_check_with_config,
+            set_name_entry, test_able,
+        },
+        CheckResult, StatusCode, Testable, TestableCollection, TestableType,
+    };
+
+    fn source_sans_pro_fonts() -> Vec<Testable> {
+        [
+            "SourceSansPro-Black.otf",
+            "SourceSansPro-BlackItalic.otf",
+            "SourceSansPro-Bold.otf",
+            "SourceSansPro-BoldItalic.otf",
+            "SourceSansPro-ExtraLight.otf",
+            "SourceSansPro-ExtraLightItalic.otf",
+            "SourceSansPro-Italic.otf",
+            "SourceSansPro-Light.otf",
+            "SourceSansPro-LightItalic.otf",
+            "SourceSansPro-Regular.otf",
+            "SourceSansPro-Semibold.otf",
+            "SourceSansPro-SemiboldItalic.otf",
+        ]
+        .into_iter()
+        .map(|name| test_able(format!("source-sans-pro/OTF/{name}")))
+        .collect()
+    }
+
+    fn run(fonts: Vec<Testable>) -> Option<CheckResult> {
+        let collection = TestableCollection::from_testables(fonts, None);
+        run_check_with_config(
+            consistent_family_name,
+            TestableType::Collection(&collection),
+            HashMap::new(),
+        )
+    }
+
+    #[test]
+    fn test_consistent_family_name() {
+        let mut fonts = source_sans_pro_fonts();
+        assert_pass(&run(fonts.clone()));
+
+        // Mirror the original test: fonts 1-3 get a new nameID 1, fonts 4-5 a new
+        // nameID 16. Only fonts 2 and 3 lack nameID 16, so for them nameID 1 is
+        // the name the check compares; font 1's nameID 1 change is masked by its
+        // nameID 16.
+        fn rename(fonts: &mut [Testable], index: usize, name_id: NameId, value: &str) {
+            set_name_entry(
+                fonts.get_mut(index).unwrap(),
+                3,
+                1,
+                0x0409,
+                name_id,
+                value.to_string(),
+            );
+        }
+        rename(&mut fonts, 1, NameId::FAMILY_NAME, "wrong-name-0");
+        rename(&mut fonts, 2, NameId::FAMILY_NAME, "wrong-name-1");
+        rename(&mut fonts, 3, NameId::FAMILY_NAME, "wrong-name-0");
+        rename(
+            &mut fonts,
+            4,
+            NameId::TYPOGRAPHIC_FAMILY_NAME,
+            "wrong-name-1",
+        );
+        rename(
+            &mut fonts,
+            5,
+            NameId::TYPOGRAPHIC_FAMILY_NAME,
+            "wrong-name-4",
+        );
+
+        let results = run(fonts);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("inconsistent-family-name".to_string()),
+        );
+        assert_messages_contain(&results, "4 different family names were found");
+        assert_messages_contain(&results, "'Source Sans Pro' (found");
+        assert_messages_contain(&results, "'wrong-name-1' (found");
+    }
+}

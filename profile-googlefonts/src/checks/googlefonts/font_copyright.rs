@@ -117,3 +117,83 @@ fn font_copyright(c: &TestableCollection, context: &Context) -> CheckFnResult {
 
     return_result(problems)
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::font_copyright;
+    use fontspector_checkapi::{
+        codetesting::{
+            assert_pass, assert_results_contain, run_check_with_config, set_name_entry, test_able,
+        },
+        CheckResult, StatusCode, Testable, TestableCollection, TestableType,
+    };
+    use skrifa::raw::types::NameId;
+
+    const GOOD_COPYRIGHT_NOTICES: [&str; 5] = [
+        "Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)",
+        "Copyright 2017-2018 The YearRange Project Authors (https://github.com/Looks/Good)",
+        "Copyright 2012-2014, 2016, 2019-2021, 2023 The MultiYear Project Authors (https://github.com/With/ManyRanges)",
+        "COPYRIGHT 2017 THE ARCHIVO BLACK PROJECT AUTHORS (HTTPS://GITHUB.COM/OMNIBUS-TYPE/ARCHIVOBLACK)",
+        "copyright 2017 the archivo black project authors (https://github.com/omnibus-type/archivoblack)",
+    ];
+
+    fn mdpb(copyright: &str) -> Testable {
+        let original = test_able("cabin/METADATA.pb");
+        let text = String::from_utf8(original.contents.clone())
+            .unwrap_or_else(|e| panic!("Invalid UTF-8 in Cabin METADATA fixture: {e}"));
+        let old = "Copyright 2016 The Cabin Project Authors (impallari@gmail.com)";
+        let updated = text.replacen(old, copyright, 1);
+        Testable::new_with_contents("METADATA.pb", updated.into_bytes())
+    }
+
+    fn run(files: Vec<Testable>) -> Option<CheckResult> {
+        let collection = TestableCollection::from_testables(files, None);
+        run_check_with_config(
+            font_copyright,
+            TestableType::Collection(&collection),
+            HashMap::new(),
+        )
+    }
+
+    fn set_copyright(testable: &mut Testable, copyright: &str) {
+        set_name_entry(
+            testable,
+            3,
+            1,
+            0x0409,
+            NameId::COPYRIGHT_NOTICE,
+            copyright.to_string(),
+        );
+    }
+
+    #[test]
+    fn test_font_copyright() {
+        // Cabin's copyright uses an email address instead of a git URL.
+        let testable = test_able("cabin/Cabin-Regular.ttf");
+        let results = run(vec![testable]);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-notice-format".to_string()),
+        );
+
+        for good_string in GOOD_COPYRIGHT_NOTICES {
+            let mut testable = test_able("cabin/Cabin-Regular.ttf");
+            set_copyright(&mut testable, good_string);
+            assert_pass(&run(vec![testable.clone(), mdpb(good_string)]));
+
+            let too_long = format!("{good_string}{}", "x".repeat(501 - good_string.len()));
+            set_copyright(&mut testable, &too_long);
+            let results = run(vec![testable.clone(), mdpb(&too_long)]);
+            assert_results_contain(&results, StatusCode::Fail, Some("max-length".to_string()));
+        }
+
+        // Different (but valid) notices in the font and METADATA.pb.
+        let mut testable = test_able("cabin/Cabin-Regular.ttf");
+        set_copyright(&mut testable, GOOD_COPYRIGHT_NOTICES[0]);
+        let results = run(vec![testable, mdpb(GOOD_COPYRIGHT_NOTICES[1])]);
+        assert_results_contain(&results, StatusCode::Fail, Some("mismatch".to_string()));
+    }
+}

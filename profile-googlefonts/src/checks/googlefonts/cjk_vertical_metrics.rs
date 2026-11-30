@@ -1090,3 +1090,49 @@ fn fix_vertical_metrics(
 
     Ok(FixResult::Fixed)
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::cjk_vertical_metrics;
+    use fontspector_checkapi::{
+        codetesting::{
+            assert_pass, assert_results_contain, run_check_with_config_and_network, test_able,
+        },
+        StatusCode, Testable, TestableType,
+    };
+
+    fn run(testable: Testable) -> Option<fontspector_checkapi::CheckResult> {
+        run_check_with_config_and_network(
+            cjk_vertical_metrics,
+            TestableType::Single(&testable),
+            HashMap::new(),
+            true,
+        )
+    }
+
+    #[test]
+    fn test_cjk_vertical_metrics() {
+        // Iansui was built with the new vertical metrics schema.
+        assert_pass(&run(test_able("cjk/Iansui-Regular.ttf")));
+
+        // Noto Sans JP was built with the old schema.
+        let results = run(test_able("cjk/NotoSansJP[wght].ttf"));
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-fselection-bit7".to_string()),
+        );
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-OS/2.sTypoAscender".to_string()),
+        );
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-OS/2.sTypoDescender".to_string()),
+        );
+    }
+}
