@@ -1677,7 +1677,7 @@ dependencies = [
 
 [[package]]
 name = "fontspector-profile-universal"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "babelfont",
  "fontdrasil 2.0.0",
