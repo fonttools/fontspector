@@ -36,7 +36,7 @@ kurbo = "0.13" # For italic angle check
 # Serialization
 serde = { version = "1.0.130", features = ["derive"] }
 serde_json = "1.0"
-fontspector-checkhelper = { path = "./fontspector-checkhelper", version = "1.0.0" }
+fontspector-checkhelper = { path = "./fontspector-checkhelper", version = "1.1.1" }
 toml = { version = "1.0.0", default-features = false, features = [
     "parse",
     "serde",

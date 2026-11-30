@@ -14,15 +14,15 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 fontspector-checkapi = { path = "../fontspector-checkapi", features = [
     "kurbo",
-], version = "1.0.0" }
+], version = "1.10.1" }
 skrifa = { workspace = true }
 write-fonts = { workspace = true }
 itertools = { workspace = true }
 serde_json = { workspace = true }
 regex = { workspace = true }
-profile-googlefonts = { path = "../profile-googlefonts", version = "1.0.0", package = "fontspector-profile-googlefonts" }
-profile-fontwerk = { path = "../profile-fontwerk", version = "1.0.0", package = "fontspector-profile-fontwerk" }
-profile-microsoft = { path = "../profile-microsoft", package = "fontspector-profile-microsoft" }
+profile-googlefonts = { path = "../profile-googlefonts", version = "1.10.2", package = "fontspector-profile-googlefonts" }
+profile-fontwerk = { path = "../profile-fontwerk", version = "1.3.5", package = "fontspector-profile-fontwerk" }
+profile-microsoft = { path = "../profile-microsoft", version = "0.1.1", package = "fontspector-profile-microsoft" }
 
 [features]
 # The "check" feature enables dependencies only needed for checks, not fixes.
