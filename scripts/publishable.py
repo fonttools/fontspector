@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -12,14 +13,129 @@ DEPENDENCY_TABLES = re.compile(
     r"|target\..+\.(?:dependencies|dev-dependencies|build-dependencies))$"
 )
 
+VERSION_RE = re.compile(
+    r"^(?P<major>\d+)(?:\.(?P<minor>\d+))?(?:\.(?P<patch>\d+))?"
+    r"(?:-(?P<pre>[0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$"
+)
+COMPARATOR_RE = re.compile(r"^(?P<op>[=^~<>]=?)?\s*(?P<spec>[0-9A-Za-z.*+-]+)$")
+
+
+def _parse_version(text):
+    match = VERSION_RE.match(text)
+    if match is None:
+        raise ValueError(f"unsupported version {text!r}")
+    core = text.split("+", 1)[0].split("-", 1)[0]
+    return (
+        (
+            int(match.group("major")),
+            int(match.group("minor") or 0),
+            int(match.group("patch") or 0),
+        ),
+        core.count(".") + 1,
+        match.group("pre") or "",
+    )
+
+
+def _prerelease_key(prerelease):
+    if not prerelease:
+        return (1,)
+    identifiers = [
+        (0, int(identifier), "") if identifier.isdigit() else (1, 0, identifier)
+        for identifier in prerelease.split(".")
+    ]
+    return (0, tuple(identifiers))
+
+
+def _version_key(version):
+    parts, _, prerelease = _parse_version(version)
+    return parts, _prerelease_key(prerelease)
+
+
+def _caret_upper(parts):
+    major, minor, patch = parts
+    if major:
+        return (major + 1, 0, 0)
+    if minor:
+        return (0, minor + 1, 0)
+    return (0, 0, patch + 1)
+
+
+def _tilde_upper(parts, specified):
+    major, minor, _ = parts
+    if specified > 1:
+        return (major, minor + 1, 0)
+    return (major + 1, 0, 0)
+
+
+def _matches_wildcard(version, spec):
+    parts, _, prerelease = _parse_version(version)
+    if prerelease:
+        return False
+    fields = spec.split(".")
+    if fields[0] == "*":
+        return True
+    if parts[0] != int(fields[0]):
+        return False
+    return len(fields) == 1 or fields[1] == "*" or parts[1] == int(fields[1])
+
+
+def satisfies(version, requirement):
+    """Return whether a local version meets a cargo version requirement."""
+    for comparator in requirement.split(","):
+        comparator = comparator.strip()
+        if comparator == "*":
+            continue
+        match = COMPARATOR_RE.match(comparator)
+        if match is None:
+            raise ValueError(f"unsupported version requirement {requirement!r}")
+        operator = match.group("op") or "^"
+        spec = match.group("spec")
+        if "*" in spec:
+            if operator != "^" or not _matches_wildcard(version, spec):
+                return False
+            continue
+        target_parts, specified, target_prerelease = _parse_version(spec)
+        version_parts, _, version_prerelease = _parse_version(version)
+        # A pre-release only matches a requirement that names one.
+        if version_prerelease and not target_prerelease:
+            return False
+        key = _version_key(version)
+        target = _version_key(spec)
+        if operator == "=" and key != target:
+            return False
+        if operator == ">" and key <= target:
+            return False
+        if operator == ">=" and key < target:
+            return False
+        if operator == "<" and key >= target:
+            return False
+        if operator == "<=" and key > target:
+            return False
+        if operator == "^" and (
+            key < target or version_parts >= _caret_upper(target_parts)
+        ):
+            return False
+        if operator == "~" and (
+            key < target or version_parts >= _tilde_upper(target_parts, specified)
+        ):
+            return False
+    return True
+
 
 def load_metadata():
     result = subprocess.run(
         ["cargo", "metadata", "--format-version=1"],
-        stdout=subprocess.PIPE,
+        capture_output=True,
         text=True,
-        check=True,
+        check=False,
     )
+    if result.returncode != 0:
+        print(
+            result.stderr.strip()
+            or "cargo metadata failed; check the workspace manifests",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
     return json.loads(result.stdout)
 
 
@@ -59,18 +175,25 @@ def dependency_issues(metadata):
                             "dependency": dependency["name"],
                             "version": None,
                             "requirement": dependency["req"],
+                            "kind": "no-metadata",
                             "path": path,
                         }
                     )
                 continue
             version = target["version"]
             requirement = dependency["req"]
-            if requirement in {
+            if requirement == "*":
+                kind = "missing"
+            elif not satisfies(version, requirement):
+                kind = "incompatible"
+            elif requirement not in {
                 f"^{version}",
                 f"~{version}",
                 f"={version}",
                 f">={version}",
             }:
+                kind = "stale"
+            else:
                 continue
             issues.append(
                 {
@@ -79,6 +202,7 @@ def dependency_issues(metadata):
                     "dependency": dependency["name"],
                     "version": version,
                     "requirement": requirement,
+                    "kind": kind,
                     "manifest": package["manifest_path"],
                 }
             )
@@ -86,28 +210,34 @@ def dependency_issues(metadata):
 
 
 def describe(issue):
-    if issue["version"] is None:
+    if issue["kind"] == "no-metadata":
         return (
             f'{issue["package"]}: dependency {issue["key"]} has no package metadata '
             f'at {issue["path"]}'
         )
-    if issue["requirement"] == "*":
+    if issue["kind"] == "missing":
         return (
             f'{issue["package"]}: dependency {issue["key"]} has no explicit version '
             f'(expected {issue["version"]})'
         )
+    if issue["kind"] == "incompatible":
+        return (
+            f'{issue["package"]}: dependency {issue["key"]} requires '
+            f'{issue["requirement"]}, which does not match local version '
+            f'{issue["version"]}'
+        )
     return (
         f'{issue["package"]}: dependency {issue["key"]} requires '
-        f'{issue["requirement"]}, but {issue["dependency"]} is {issue["version"]}'
+        f'{issue["requirement"]}, but local version is {issue["version"]}'
     )
 
 
 def upgrade_requirements(root, issues):
-    """Point each stale requirement at the version of the local crate."""
+    """Point each stale or incompatible requirement at the local crate."""
     upgrades = {
         (issue["dependency"], issue["version"])
         for issue in issues
-        if issue["version"] is not None and issue["requirement"] != "*"
+        if issue["version"] is not None and issue["kind"] != "missing"
     }
     for name, version in sorted(upgrades):
         print(f"Upgrading {name} dependency to {version}", file=sys.stderr)
@@ -203,7 +333,7 @@ def add_missing_versions(root, issues):
     """
     added = 0
     for issue in issues:
-        if issue["version"] is None or issue["requirement"] != "*":
+        if issue["kind"] != "missing":
             continue
         if _insert_version(
             Path(issue["manifest"]), issue["key"], issue["version"]
@@ -218,19 +348,64 @@ def add_missing_versions(root, issues):
 
 
 def publishable_crates(metadata):
+    """Order publishable crates so that dependencies come before dependants."""
     packages = {pkg["id"]: pkg for pkg in metadata["packages"]}
-    publishable = [
-        packages[member]["name"]
+    publishable = {
+        member
         for member in metadata["workspace_members"]
         if packages[member]["publish"] != []
-    ]
-    # Move fontspector to end and check-api to start.
-    if "fontspector" in publishable:
-        publishable.remove("fontspector")
-        publishable.append("fontspector")
-    publishable.remove("fontspector-checkapi")
-    publishable.insert(0, "fontspector-checkapi")
-    return publishable
+    }
+    dependencies = {}
+    for node in (metadata.get("resolve") or {}).get("nodes", []):
+        dependencies[node["id"]] = {
+            dependency["pkg"]
+            for dependency in node["deps"]
+            if dependency["pkg"] in publishable
+            and any(
+                kind.get("kind") != "dev"
+                for kind in dependency.get("dep_kinds") or [{}]
+            )
+        }
+
+    def name(package_id):
+        return packages[package_id]["name"]
+
+    # Visit the umbrella crate last so the release ends on it. This cannot
+    # reorder a real dependency: if anything depended on it, visiting that
+    # crate would pull fontspector in first.
+    roots = sorted(publishable, key=lambda p: (name(p) == "fontspector", name(p)))
+
+    order = []
+    visited = set()
+    stack = []
+
+    def visit(package_id):
+        if package_id in visited:
+            return
+        if package_id in stack:
+            cycle = stack[stack.index(package_id) :] + [package_id]
+            raise RuntimeError(
+                "dependency cycle between publishable crates: "
+                + " -> ".join(name(p) for p in cycle)
+            )
+        stack.append(package_id)
+        for dependency in sorted(dependencies.get(package_id, ()), key=name):
+            visit(dependency)
+        stack.pop()
+        visited.add(package_id)
+        order.append(name(package_id))
+
+    for package_id in roots:
+        visit(package_id)
+    return order
+
+
+def warn(message):
+    """Emit a warning, as an annotation when running on GitHub Actions."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning::{message}", file=sys.stderr)
+    else:
+        print(f"warning: {message}", file=sys.stderr)
 
 
 def main():
@@ -257,10 +432,19 @@ def main():
         issues = dependency_issues(metadata)
     if issues:
         for issue in issues:
+            if issue["kind"] == "stale":
+                warn(f"{describe(issue)} (run with --fix to tighten)")
+                continue
             print(describe(issue), file=sys.stderr)
-        return 1
+        if any(issue["kind"] != "stale" for issue in issues):
+            return 1
 
-    print(" ".join(publishable_crates(metadata)))
+    try:
+        order = publishable_crates(metadata)
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
+        return 1
+    print(" ".join(order))
     return 0
 
 
