@@ -1517,7 +1517,7 @@ dependencies = [
 
 [[package]]
 name = "fontspector-hotfix"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "clap",
  "dialoguer",
@@ -1644,7 +1644,7 @@ dependencies = [
 
 [[package]]
 name = "fontspector-profile-opentype"
-version = "1.8.0"
+version = "1.9.0"
 dependencies = [
  "fontspector-checkapi",
  "fontspector-checkhelper",

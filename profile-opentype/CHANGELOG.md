@@ -5,6 +5,70 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.9.0 (2026-11-30)
+
+### Chore
+
+ - <csr-id-c0a50f23b3e61f2d49c330e825c35c43b98f0886/> Rework dependencies for new read-fonts API
+   * chore: Git deps be gone
+   
+   * chore: Update fontations deps
+   
+   * chore: Update opentype profile to new fontations API
+   
+   * chore: Adapt everything to new API
+   
+   * chore: Another easy unification
+   
+   * chore: fontc dep update fallout
+
+### New Features
+
+ - <csr-id-dff27f201092c6d6d0f8359938f19c4f9cd7b26f/> parse unique_name_ids and unique_name_id_pairs from config
+ - <csr-id-270c84be2cd291edb1193475953f8e9fd14f0e98/> check axis nameIDs resolve in name table
+   * feat(opentype/varfont/valid_nameids): check axis nameIDs resolve in name table (#33)
+
+### Bug Fixes
+
+ - <csr-id-0bcf7aa8233359f9bbaac475cfcf67181be544c0/> skip unsupported name encodings
+   Fontations decodes unknown platform/encoding pairs as empty strings, so those records were reported as empty. Skip them with supported_name_entry_encoding, as the family uniqueness check does.
+
+### Test
+
+ - <csr-id-41384ac69e6645bf485fe3bc17fda78b543d97b3/> Port remaining tests to Rust
+   * test: Port more tests to Rust
+   
+   * ci: Remove Python test suite
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 5 commits contributed to the release over the course of 18 calendar days.
+ - 20 days passed between releases.
+ - 5 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 6 unique issues were worked on: [#1025](https://github.com/fonttools/fontspector/issues/1025), [#1033](https://github.com/fonttools/fontspector/issues/1033), [#1036](https://github.com/fonttools/fontspector/issues/1036), [#1044](https://github.com/fonttools/fontspector/issues/1044), [#1052](https://github.com/fonttools/fontspector/issues/1052), [#27](https://github.com/fonttools/fontspector/issues/27)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1025](https://github.com/fonttools/fontspector/issues/1025)**
+    - Skip unsupported name encodings ([`0bcf7aa`](https://github.com/fonttools/fontspector/commit/0bcf7aa8233359f9bbaac475cfcf67181be544c0))
+ * **[#1033](https://github.com/fonttools/fontspector/issues/1033)**
+    - Check axis nameIDs resolve in name table ([`270c84b`](https://github.com/fonttools/fontspector/commit/270c84be2cd291edb1193475953f8e9fd14f0e98))
+ * **[#1036](https://github.com/fonttools/fontspector/issues/1036)**
+    - Rework dependencies for new read-fonts API ([`c0a50f2`](https://github.com/fonttools/fontspector/commit/c0a50f23b3e61f2d49c330e825c35c43b98f0886))
+ * **[#1044](https://github.com/fonttools/fontspector/issues/1044)**
+    - Parse unique_name_ids and unique_name_id_pairs from config ([`dff27f2`](https://github.com/fonttools/fontspector/commit/dff27f201092c6d6d0f8359938f19c4f9cd7b26f))
+ * **[#1052](https://github.com/fonttools/fontspector/issues/1052)**
+    - Port remaining tests to Rust ([`41384ac`](https://github.com/fonttools/fontspector/commit/41384ac69e6645bf485fe3bc17fda78b543d97b3))
+ * **[#27](https://github.com/fonttools/fontspector/issues/27)**
+    - Parse unique_name_ids and unique_name_id_pairs from config ([`dff27f2`](https://github.com/fonttools/fontspector/commit/dff27f201092c6d6d0f8359938f19c4f9cd7b26f))
+</details>
+
 ## v1.8.0 (2026-11-10)
 
 ### Chore
@@ -107,6 +171,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    * build(silfonts): Adapt to changes on main
    
    ---------
+ - <csr-id-6f8adf81c9b8d5eb656afeece0167b8e1e6f2738/> Release fontspector-profile-opentype v1.8.0
 
 ### Refactor
 
@@ -127,9 +192,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 11 commits contributed to the release over the course of 19 calendar days.
+ - 12 commits contributed to the release over the course of 19 calendar days.
  - 32 days passed between releases.
- - 11 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 12 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 11 unique issues were worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000), [#1001](https://github.com/fonttools/fontspector/issues/1001), [#1013](https://github.com/fonttools/fontspector/issues/1013), [#1016](https://github.com/fonttools/fontspector/issues/1016), [#934](https://github.com/fonttools/fontspector/issues/934), [#963](https://github.com/fonttools/fontspector/issues/963), [#964](https://github.com/fonttools/fontspector/issues/964), [#987](https://github.com/fonttools/fontspector/issues/987), [#989](https://github.com/fonttools/fontspector/issues/989), [#995](https://github.com/fonttools/fontspector/issues/995), [#999](https://github.com/fonttools/fontspector/issues/999)
 
 ### Commit Details
@@ -160,6 +225,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Include language ID in empty-record… ([`76c9bda`](https://github.com/fonttools/fontspector/commit/76c9bdaef4f084d6dc985121fa910802f0ec984e))
  * **[#999](https://github.com/fonttools/fontspector/issues/999)**
     - Rename title for checkid opentype/family/unique_names ([`a50b229`](https://github.com/fonttools/fontspector/commit/a50b229a5652b27f9feb0cb3d087bd53eec4e538))
+ * **Uncategorized**
+    - Release fontspector-profile-opentype v1.8.0 ([`6f8adf8`](https://github.com/fonttools/fontspector/commit/6f8adf81c9b8d5eb656afeece0167b8e1e6f2738))
 </details>
 
 ## v1.7.1 (2026-10-09)
