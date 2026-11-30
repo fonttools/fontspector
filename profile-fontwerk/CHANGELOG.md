@@ -5,7 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.3.5 (2026-11-30)
+
+### Chore
+
+ - <csr-id-a9ce32aeb48256085710f8394834f7b69fb53bf7/> Thanks clippy
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release over the course of 13 calendar days.
+ - 20 days passed between releases.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1031](https://github.com/fonttools/fontspector/issues/1031)
+
+### Thanks Clippy
+
+<csr-read-only-do-not-edit/>
+
+[Clippy](https://github.com/rust-lang/rust-clippy) helped 1 time to make code idiomatic. 
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1031](https://github.com/fonttools/fontspector/issues/1031)**
+    - Thanks clippy ([`a9ce32a`](https://github.com/fonttools/fontspector/commit/a9ce32aeb48256085710f8394834f7b69fb53bf7))
+</details>
+
 ## v1.3.4 (2026-11-10)
+
+### Other
+
+ - <csr-id-b6744df51f586c82324705fb976021a4e8889c9a/> Release fontspector-profile-fontwerk v1.3.4
 
 ### Chore
 
@@ -20,9 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 1 commit contributed to the release.
+ - 2 commits contributed to the release.
  - 53 days passed between releases.
- - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 2 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 1 unique issue was worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000)
 
 ### Commit Details
@@ -33,6 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
  * **[#1000](https://github.com/fonttools/fontspector/issues/1000)**
     - Hide sourcefixes behind feature to slim deps ([`72c96f7`](https://github.com/fonttools/fontspector/commit/72c96f7ba104074edfb9f5e52a682faaa13cd1bd))
+ * **Uncategorized**
+    - Release fontspector-profile-fontwerk v1.3.4 ([`b6744df`](https://github.com/fonttools/fontspector/commit/b6744df51f586c82324705fb976021a4e8889c9a))
 </details>
 
 ## v1.3.3 (2026-09-18)
@@ -340,7 +377,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <csr-unknown>
 <csr-unknown>
 <csr-unknown>
+<csr-unknown>
 Don’t bump the version number manually, this will happen automatically on release<csr-unknown/>
+<csr-unknown/>
 <csr-unknown/>
 <csr-unknown/>
 <csr-unknown/>
