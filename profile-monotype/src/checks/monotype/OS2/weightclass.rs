@@ -32,7 +32,7 @@ fn get_other_weight_name(weight_class: u16) -> Option<Vec<&'static str>> {
 }
 
 #[check(
-    id = "monotype/weightclass",
+    id = "monotype/OS2/weightclass",
     rationale = "
         The following OS/2 usWeightClass values are expected for specified weight names:
 

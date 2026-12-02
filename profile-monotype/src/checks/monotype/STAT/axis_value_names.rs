@@ -8,7 +8,7 @@ use skrifa::raw::{
 };
 
 #[check(
-    id = "monotype/STAT_axis_value_names",
+    id = "monotype/STAT/axis_value_names",
     rationale = "
         STAT axis value records each carry a valueNameID. Resolved name strings
         should be unique across the STAT axis values subtable (global within STAT).
@@ -32,7 +32,7 @@ use skrifa::raw::{
     title = "Are STAT axisValue names unique within STAT?"
 )]
 #[allow(non_snake_case)]
-fn STAT_axis_value_names(t: &Testable, _context: &Context) -> CheckFnResult {
+fn axis_value_names(t: &Testable, _context: &Context) -> CheckFnResult {
     let f = testfont!(t);
     let Ok(stat) = f.font().stat() else {
         skip!("no-stat", "STAT table not found");
@@ -123,7 +123,7 @@ fn STAT_axis_value_names(t: &Testable, _context: &Context) -> CheckFnResult {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
-    use super::STAT_axis_value_names;
+    use super::axis_value_names;
     use fontspector_checkapi::codetesting::{
         assert_pass, assert_results_contain, assert_skip, run_check, test_able,
     };
@@ -217,21 +217,21 @@ mod tests {
     #[test]
     fn test_stat_axis_value_names_skip_no_stat() {
         let testable = test_able("montserrat/Montserrat-Regular.ttf");
-        let results = run_check(STAT_axis_value_names, testable);
+        let results = run_check(axis_value_names, testable);
         assert_results_contain(&results, StatusCode::Skip, Some("no-stat".to_string()));
     }
 
     #[test]
     fn test_stat_axis_value_names_pass() {
         let testable = test_able("varfont/OpenSans[wdth,wght].ttf");
-        let results = run_check(STAT_axis_value_names, testable);
+        let results = run_check(axis_value_names, testable);
         assert_pass(&results);
     }
 
     #[test]
     fn test_stat_axis_value_names_duplicate_non_elidable_fail() {
         let testable = cabin_with_shared_axis_value_name(AxisValueTableFlags::empty());
-        let results = run_check(STAT_axis_value_names, testable);
+        let results = run_check(axis_value_names, testable);
         assert_results_contain(
             &results,
             StatusCode::Fail,
@@ -243,7 +243,7 @@ mod tests {
     fn test_stat_axis_value_names_duplicate_elidable_warn() {
         let testable =
             cabin_with_shared_axis_value_name(AxisValueTableFlags::ELIDABLE_AXIS_VALUE_NAME);
-        let results = run_check(STAT_axis_value_names, testable);
+        let results = run_check(axis_value_names, testable);
         assert_results_contain(
             &results,
             StatusCode::Warn,
@@ -264,7 +264,7 @@ mod tests {
         set_first_axis_value_flags(&mut stat, AxisValueTableFlags::ELIDABLE_AXIS_VALUE_NAME);
         testable.set(f.rebuild_with_new_table(&stat).unwrap());
 
-        let results = run_check(STAT_axis_value_names, testable);
+        let results = run_check(axis_value_names, testable);
         assert_results_contain(
             &results,
             StatusCode::Fail,
@@ -280,7 +280,7 @@ mod tests {
         stat.offset_to_axis_values = Default::default();
         testable.set(f.rebuild_with_new_table(&stat).unwrap());
 
-        let results = run_check(STAT_axis_value_names, testable);
+        let results = run_check(axis_value_names, testable);
         assert_skip(&results);
         assert_results_contain(
             &results,
@@ -311,7 +311,7 @@ mod tests {
             ),
             WriteAxisValue::format_3(0, flags, name_id, value, Fixed::from_f64(700.0)),
         ]);
-        let results = run_check(STAT_axis_value_names, testable);
+        let results = run_check(axis_value_names, testable);
         assert_pass(&results);
     }
 
@@ -334,7 +334,7 @@ mod tests {
                 Fixed::from_f64(700.0),
             ),
         ]);
-        let results = run_check(STAT_axis_value_names, testable);
+        let results = run_check(axis_value_names, testable);
         assert_results_contain(
             &results,
             StatusCode::Fail,

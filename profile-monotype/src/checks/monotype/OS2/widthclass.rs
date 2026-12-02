@@ -113,7 +113,7 @@ fn get_custom_width_name(
 }
 
 #[check(
-    id = "monotype/widthclass",
+    id = "monotype/OS2/widthclass",
     rationale = "
         We expect the following OS/2 usWidthClass values:
 
@@ -131,7 +131,7 @@ fn get_custom_width_name(
     title = "Check the OS/2 usWidthClass is appropriate for the font's best SubFamily name."
 )]
 fn widthclass(t: &Testable, context: &Context) -> CheckFnResult {
-    let local_config = context.local_config("monotype/widthclass");
+    let local_config = context.local_config("monotype/OS2/widthclass");
     let config = local_config.as_object();
 
     if let Some(config) = config {
@@ -141,7 +141,9 @@ fn widthclass(t: &Testable, context: &Context) -> CheckFnResult {
             if !config.contains_key(&i.to_string()) {
                 return Ok(Status::just_one_fail(
                     "invalid-config",
-                    &format!("Missing key '{i}' in local configuration for monotype/widthclass.",),
+                    &format!(
+                        "Missing key '{i}' in local configuration for monotype/OS2/widthclass.",
+                    ),
                 ));
             }
         }
@@ -259,7 +261,7 @@ mod tests {
             1,
             "A Family Name",
             "CustomWidthXXCondensed Hairline",
-            Some("Missing key '3' in local configuration for monotype/widthclass.".to_string()),
+            Some("Missing key '3' in local configuration for monotype/OS2/widthclass.".to_string()),
         )];
         for (width_class_value, family_name, style_name, expected_result) in width_tests {
             let mut font_builder = FontBuilder::new();
@@ -289,7 +291,7 @@ mod tests {
 
             let testable = Testable::new_with_contents("demo.otf", font);
             let conf = HashMap::from([(
-                "monotype/widthclass".to_string(),
+                "monotype/OS2/widthclass".to_string(),
                 serde_json::json!({
                     "1": ["CustomWidthXXCondensed"],
                     "2": ["XCond", "XCondensed"],
@@ -311,9 +313,9 @@ mod tests {
 
     #[test]
     fn test_widthclass_config() {
-        // possible config for the "monotype/widthclass" check might look like this:
+        // possible config for the "monotype/OS2/widthclass" check might look like this:
         // .with_configuration_defaults(
-        //     "monotype/widthclass",
+        //     "monotype/OS2/widthclass",
         //     HashMap::from([
         //         ("1".to_string(), json!(["XXCond", "XXCondensed"])),
         //         ("2".to_string(), json!(["XCond", "XCondensed"])),
@@ -360,7 +362,7 @@ mod tests {
 
             let testable = Testable::new_with_contents("demo.otf", font);
             let conf = HashMap::from([(
-                "monotype/widthclass".to_string(),
+                "monotype/OS2/widthclass".to_string(),
                 serde_json::json!({
                     "1": ["CustomWidthXXCondensed"],
                     "2": ["XCond", "XCondensed"],

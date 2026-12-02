@@ -4,7 +4,7 @@ use fontspector_checkapi::{prelude::*, skip, testfont, FileTypeConvert};
 use skrifa::{raw::TableProvider, string::StringId, MetadataProvider};
 
 #[check(
-    id = "monotype/fvar_STAT_axis_names",
+    id = "monotype/STAT/fvar_axis_names",
     rationale = "
         fvar and STAT should list the same axis tags and use consistent name-table
         strings for each shared axis. If the resolved axis names differ, applications
@@ -14,7 +14,7 @@ use skrifa::{raw::TableProvider, string::StringId, MetadataProvider};
     title = "Does each axis name match between fvar and STAT?"
 )]
 #[allow(non_snake_case)]
-fn fvar_STAT_axis_names(t: &Testable, _context: &Context) -> CheckFnResult {
+fn fvar_axis_names(t: &Testable, _context: &Context) -> CheckFnResult {
     let f = testfont!(t);
     skip!(
         !f.is_variable_font(),
@@ -89,7 +89,7 @@ fn fvar_STAT_axis_names(t: &Testable, _context: &Context) -> CheckFnResult {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
-    use super::fvar_STAT_axis_names;
+    use super::fvar_axis_names;
     use fontspector_checkapi::codetesting::{
         assert_pass, assert_results_contain, assert_skip, run_check, test_able,
     };
@@ -104,14 +104,14 @@ mod tests {
     #[test]
     fn test_fvar_stat_axis_names_skip_non_variable() {
         let testable = test_able("montserrat/Montserrat-Black.ttf");
-        let results = run_check(fvar_STAT_axis_names, testable);
+        let results = run_check(fvar_axis_names, testable);
         assert_skip(&results);
     }
 
     #[test]
     fn test_fvar_stat_axis_names_pass() {
         let testable = test_able("varfont/OpenSans[wdth,wght].ttf");
-        let results = run_check(fvar_STAT_axis_names, testable);
+        let results = run_check(fvar_axis_names, testable);
         assert_pass(&results);
     }
 
@@ -123,7 +123,7 @@ mod tests {
         stat.design_axes[0].axis_name_id = NameId::new(2);
         testable.set(f.rebuild_with_new_table(&stat).unwrap());
 
-        let results = run_check(fvar_STAT_axis_names, testable);
+        let results = run_check(fvar_axis_names, testable);
         assert_results_contain(
             &results,
             StatusCode::Fail,
@@ -144,7 +144,7 @@ mod tests {
         stat.design_axes[0].axis_name_id = NameId::new(36001);
         testable.set(f.rebuild_with_new_table(&stat).unwrap());
 
-        let results = run_check(fvar_STAT_axis_names, testable);
+        let results = run_check(fvar_axis_names, testable);
         assert_results_contain(
             &results,
             StatusCode::Fail,
@@ -165,7 +165,7 @@ mod tests {
         stat.design_axes[0].axis_name_id = NameId::new(36000);
         testable.set(f.rebuild_with_new_table(&stat).unwrap());
 
-        let results = run_check(fvar_STAT_axis_names, testable);
+        let results = run_check(fvar_axis_names, testable);
         assert_results_contain(
             &results,
             StatusCode::Fail,

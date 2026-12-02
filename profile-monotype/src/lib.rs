@@ -42,16 +42,16 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_section("Monotype Checks")
             .add_and_register_check(checks::monotype::fstype)
             .with_configuration_defaults(
-                "monotype/fstype",
+                "monotype/OS2/fstype",
                 HashMap::from([
                     ("fstype_value".to_string(), json!(4))
                 ]),
             )
             .add_and_register_check(checks::monotype::style_in_family_name)
-            .add_and_register_check(checks::monotype::cmap_recordings_and_subtables)
+            .add_and_register_check(checks::monotype::recordings_and_subtables)
             .add_and_register_check(checks::monotype::bmp_has_cmap_format4_subtable)
-            .add_and_register_check(checks::monotype::fvar_STAT_axis_names)
-            .add_and_register_check(checks::monotype::STAT_axis_value_names)
+            .add_and_register_check(checks::monotype::fvar_axis_names)
+            .add_and_register_check(checks::monotype::axis_value_names)
             .add_and_register_check(checks::monotype::wrong_table_tags)
             .add_and_register_check(checks::monotype::unnecessary_tables)
             .add_and_register_check(checks::monotype::fsselection_subfamily)
@@ -87,7 +87,7 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::widthclass)
             .add_and_register_check(checks::monotype::weightclass)
             .add_and_register_check(checks::monotype::vertical_metrics_sane)
-            .add_and_register_check(checks::monotype::STAT_table_elided_fallback_name)
+            .add_and_register_check(checks::monotype::table_elided_fallback_name)
             .include_profile("universal")
             .with_configuration_defaults(
                 "universal/required_name_ids",

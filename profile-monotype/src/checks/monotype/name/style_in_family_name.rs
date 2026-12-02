@@ -6,7 +6,7 @@ use serde_json::json;
 use skrifa::raw::types::NameId;
 
 #[check(
-    id = "monotype/style_in_family_name",
+    id = "monotype/name/style_in_family_name",
     rationale = "
         Is name ID 1 free of the reserved keywords 'Regular','Bold' and 'Italic'?
 
