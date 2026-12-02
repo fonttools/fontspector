@@ -5,7 +5,110 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.10.2 (2026-11-30)
+
+### Other
+
+ - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
+   * chore: Update *everyone*'s latest Cargo.toml versions
+   
+   * ci: Fix release infrastructure
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
+    - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+</details>
+
+## v1.10.1 (2026-11-30)
+
+### Other
+
+ - <csr-id-0a861f58d8e6b6f1c74f138a5efb3950d5be55ab/> Release fontspector-profile-universal v1.10.1
+
+### Chore
+
+ - <csr-id-c0a50f23b3e61f2d49c330e825c35c43b98f0886/> Rework dependencies for new read-fonts API
+   * chore: Git deps be gone
+   
+   * chore: Update fontations deps
+   
+   * chore: Update opentype profile to new fontations API
+   
+   * chore: Adapt everything to new API
+   
+   * chore: Another easy unification
+   
+   * chore: fontc dep update fallout
+ - <csr-id-4ab590434dde4c5e3e26e6b6bda16d3ba95024b1/> Typo: characterss instead of characters
+
+### Bug Fixes
+
+ - <csr-id-1c1aa91d57828e0d3ecc86d57e74670aabf06e7b/> prefer English name IDs 1 and 2
+   * fix(name/italic_names): prefer English name IDs 1 and 2
+   
+   * fix(name/italic_names): prefer English name IDs also for 16 and 17
+ - <csr-id-5562435ae0d73720ae3a4ddcfdcc3a1e3e0747a5/> iterate stored post/CFF names; fix empty-name early exit
+   * fix(valid_glyphnames): validate non-CID CFF names; skip CFF2 and CID-keyed CFF
+   
+   Align post 3.0 skip with TrueType-only; CFF v1 with post 3 uses CFF charset names per OpenType spec.
+ - <csr-id-3a26af6c83923c6d3c3482f55c6415ba348a2c78/> Quote invalid glyph names in failure message
+
+### Test
+
+ - <csr-id-41384ac69e6645bf485fe3bc17fda78b543d97b3/> Port remaining tests to Rust
+   * test: Port more tests to Rust
+   
+   * ci: Remove Python test suite
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 7 commits contributed to the release over the course of 17 calendar days.
+ - 20 days passed between releases.
+ - 7 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 6 unique issues were worked on: [#1028](https://github.com/fonttools/fontspector/issues/1028), [#1030](https://github.com/fonttools/fontspector/issues/1030), [#1032](https://github.com/fonttools/fontspector/issues/1032), [#1036](https://github.com/fonttools/fontspector/issues/1036), [#1045](https://github.com/fonttools/fontspector/issues/1045), [#1052](https://github.com/fonttools/fontspector/issues/1052)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1028](https://github.com/fonttools/fontspector/issues/1028)**
+    - Quote invalid glyph names in failure message ([`3a26af6`](https://github.com/fonttools/fontspector/commit/3a26af6c83923c6d3c3482f55c6415ba348a2c78))
+ * **[#1030](https://github.com/fonttools/fontspector/issues/1030)**
+    - Typo: characterss instead of characters ([`4ab5904`](https://github.com/fonttools/fontspector/commit/4ab590434dde4c5e3e26e6b6bda16d3ba95024b1))
+ * **[#1032](https://github.com/fonttools/fontspector/issues/1032)**
+    - Iterate stored post/CFF names; fix empty-name early exit ([`5562435`](https://github.com/fonttools/fontspector/commit/5562435ae0d73720ae3a4ddcfdcc3a1e3e0747a5))
+ * **[#1036](https://github.com/fonttools/fontspector/issues/1036)**
+    - Rework dependencies for new read-fonts API ([`c0a50f2`](https://github.com/fonttools/fontspector/commit/c0a50f23b3e61f2d49c330e825c35c43b98f0886))
+ * **[#1045](https://github.com/fonttools/fontspector/issues/1045)**
+    - Prefer English name IDs 1 and 2 ([`1c1aa91`](https://github.com/fonttools/fontspector/commit/1c1aa91d57828e0d3ecc86d57e74670aabf06e7b))
+ * **[#1052](https://github.com/fonttools/fontspector/issues/1052)**
+    - Port remaining tests to Rust ([`41384ac`](https://github.com/fonttools/fontspector/commit/41384ac69e6645bf485fe3bc17fda78b543d97b3))
+ * **Uncategorized**
+    - Release fontspector-profile-universal v1.10.1 ([`0a861f5`](https://github.com/fonttools/fontspector/commit/0a861f58d8e6b6f1c74f138a5efb3950d5be55ab))
+</details>
+
 ## v1.10.0 (2026-11-10)
+
+### Other
+
+ - <csr-id-d7fc773a045b890a0286e83aa4024fba8cbc1afc/> Release fontspector-profile-universal v1.10.0
 
 ### Chore
 
@@ -134,9 +237,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 12 commits contributed to the release over the course of 29 calendar days.
+ - 13 commits contributed to the release over the course of 29 calendar days.
  - 32 days passed between releases.
- - 12 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 13 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 12 unique issues were worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000), [#1013](https://github.com/fonttools/fontspector/issues/1013), [#950](https://github.com/fonttools/fontspector/issues/950), [#952](https://github.com/fonttools/fontspector/issues/952), [#958](https://github.com/fonttools/fontspector/issues/958), [#959](https://github.com/fonttools/fontspector/issues/959), [#960](https://github.com/fonttools/fontspector/issues/960), [#961](https://github.com/fonttools/fontspector/issues/961), [#965](https://github.com/fonttools/fontspector/issues/965), [#983](https://github.com/fonttools/fontspector/issues/983), [#986](https://github.com/fonttools/fontspector/issues/986), [#998](https://github.com/fonttools/fontspector/issues/998)
 
 ### Commit Details
@@ -169,6 +272,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Check if all fvar axes are present in STAT ([`643f0ac`](https://github.com/fonttools/fontspector/commit/643f0ac04d2cd63f0078963d87b84b46723946a7))
  * **[#998](https://github.com/fonttools/fontspector/issues/998)**
     - Skip unsupported name encodings in family uniqueness check ([`6dfa585`](https://github.com/fonttools/fontspector/commit/6dfa585dfc04078f8bd96a5be6d6c43d8bf32a25))
+ * **Uncategorized**
+    - Release fontspector-profile-universal v1.10.0 ([`d7fc773`](https://github.com/fonttools/fontspector/commit/d7fc773a045b890a0286e83aa4024fba8cbc1afc))
 </details>
 
 ## v1.9.0 (2026-10-09)

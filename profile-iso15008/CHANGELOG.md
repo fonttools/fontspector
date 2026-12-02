@@ -5,7 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.0.10 (2026-11-30)
+
+### Other
+
+ - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
+   * chore: Update *everyone*'s latest Cargo.toml versions
+   
+   * ci: Fix release infrastructure
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release.
+ - 20 days passed between releases.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
+    - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+</details>
+
 ## v1.0.9 (2026-11-10)
+
+### Other
+
+ - <csr-id-071e7506076c23ce5dac5fd943a032e68e0983db/> Release fontspector-profile-iso15008 v1.0.9
 
 ### Chore
 
@@ -20,9 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 1 commit contributed to the release.
+ - 2 commits contributed to the release.
  - 53 days passed between releases.
- - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 2 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 1 unique issue was worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000)
 
 ### Commit Details
@@ -33,6 +65,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
  * **[#1000](https://github.com/fonttools/fontspector/issues/1000)**
     - Hide sourcefixes behind feature to slim deps ([`72c96f7`](https://github.com/fonttools/fontspector/commit/72c96f7ba104074edfb9f5e52a682faaa13cd1bd))
+ * **Uncategorized**
+    - Release fontspector-profile-iso15008 v1.0.9 ([`071e750`](https://github.com/fonttools/fontspector/commit/071e7506076c23ce5dac5fd943a032e68e0983db))
 </details>
 
 ## v1.0.8 (2026-09-18)

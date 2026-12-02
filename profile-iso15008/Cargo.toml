@@ -1,6 +1,6 @@
 [package]
 name = "fontspector-profile-iso15008"
-version = "1.0.9"
+version = "1.0.10"
 edition = "2021"
 authors = ["Simon Cozens <simon@simon-cozens.org>"]
 description = "Fontspector checks for OpenType font conformance to ISO 15008:2008"
@@ -11,7 +11,7 @@ license = "Apache-2.0"
 [dependencies]
 fontspector-checkapi = { path = "../fontspector-checkapi", features = [
     "kurbo",
-], version = "1.0.0" }
+], version = "1.10.1" }
 skrifa = { workspace = true }
 write-fonts = { workspace = true }
 kurbo = { workspace = true }

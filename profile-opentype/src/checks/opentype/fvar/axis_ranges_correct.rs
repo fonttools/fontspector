@@ -81,9 +81,13 @@ fn axis_ranges_correct(t: &Testable, _context: &Context) -> CheckFnResult {
 mod tests {
     use super::*;
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
+        codetesting::{
+            assert_pass, assert_results_contain, modify_fvar, run_check,
+            set_fvar_instance_coordinate, test_able,
+        },
         StatusCode,
     };
+    use skrifa::Tag;
 
     #[test]
     fn test_axis_ranges_pass() {
@@ -101,5 +105,56 @@ mod tests {
             StatusCode::Warn,
             Some("unusual-slnt-range".to_string()),
         );
+    }
+
+    #[test]
+    fn test_axis_ranges_wght() {
+        let mut testable = test_able("cabinvfbeta/CabinVFBeta.ttf");
+        assert_pass(&run_check(axis_ranges_correct, testable.clone()));
+
+        set_fvar_instance_coordinate(&mut testable, 0, "wght", 0.0).unwrap();
+        let result = run_check(axis_ranges_correct, testable.clone());
+        assert_results_contain(&result, StatusCode::Fail, Some("wght-out-of-range".into()));
+
+        set_fvar_instance_coordinate(&mut testable, 0, "wght", 1001.0).unwrap();
+        let result = run_check(axis_ranges_correct, testable);
+        assert_results_contain(&result, StatusCode::Fail, Some("wght-out-of-range".into()));
+    }
+
+    #[test]
+    fn test_axis_ranges_wdth() {
+        let mut testable = test_able("cabinvfbeta/CabinVFBeta.ttf");
+        assert_pass(&run_check(axis_ranges_correct, testable.clone()));
+
+        set_fvar_instance_coordinate(&mut testable, 0, "wdth", 0.0).unwrap();
+        let result = run_check(axis_ranges_correct, testable.clone());
+        assert_results_contain(&result, StatusCode::Fail, Some("wdth-out-of-range".into()));
+
+        set_fvar_instance_coordinate(&mut testable, 0, "wdth", 1001.0).unwrap();
+        let result = run_check(axis_ranges_correct, testable);
+        assert_results_contain(
+            &result,
+            StatusCode::Warn,
+            Some("wdth-greater-than-1000".into()),
+        );
+    }
+
+    #[test]
+    fn test_axis_ranges_slnt_fixed() {
+        let mut testable = test_able("varfont/inter/Inter[slnt,wght].ttf");
+        modify_fvar(&mut testable, |fvar| {
+            let axis = fvar
+                .axis_instance_arrays
+                .axes
+                .iter_mut()
+                .find(|axis| axis.axis_tag == Tag::new(b"slnt"))
+                .unwrap();
+            let (min_value, max_value) = (axis.min_value, axis.max_value);
+            axis.min_value = -max_value;
+            axis.max_value = -min_value;
+            Ok(())
+        })
+        .unwrap();
+        assert_pass(&run_check(axis_ranges_correct, testable));
     }
 }

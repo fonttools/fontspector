@@ -180,7 +180,9 @@ fn sourcefix_mandatory_glyphs(
 mod tests {
     use super::mandatory_glyphs;
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, run_check, test_able,
+        },
         FileTypeConvert, StatusCode,
     };
     use skrifa::raw::TableProvider;
@@ -191,6 +193,38 @@ mod tests {
         let testable = test_able("montserrat/Montserrat-Black.ttf");
         let results = run_check(mandatory_glyphs, testable);
         assert_pass(&results);
+    }
+
+    #[test]
+    fn test_subset_blank_and_missing_notdef() {
+        // Regenerate both fixtures from the workspace root:
+        // from fontTools import subset
+        // from fontTools.ttLib import TTFont
+        // font = TTFont("resources/test/montserrat/Montserrat-Black.ttf")
+        // font.recalcTimestamp = False
+        // options = subset.Options()
+        // options.glyph_names = True
+        // subsetter = subset.Subsetter(options)
+        // subsetter.populate(text="mn")
+        // subsetter.subset(font)
+        // font.save("resources/test/montserrat/Montserrat-Black-blank-notdef.ttf")
+        // options.notdef_glyph = False
+        // subsetter = subset.Subsetter(options)
+        // subsetter.populate(text="mn")
+        // subsetter.subset(font)
+        // font.save("resources/test/montserrat/Montserrat-Black-no-notdef.ttf")
+        let blank = test_able("montserrat/Montserrat-Black-blank-notdef.ttf");
+        let results = run_check(mandatory_glyphs, blank);
+        assert_results_contain(&results, StatusCode::Fail, Some("notdef-is-blank".into()));
+        assert_messages_contain(
+            &results,
+            "The '.notdef' glyph should contain a drawing, but it is blank.",
+        );
+
+        let missing = test_able("montserrat/Montserrat-Black-no-notdef.ttf");
+        let results = run_check(mandatory_glyphs, missing);
+        assert_results_contain(&results, StatusCode::Warn, Some("notdef-not-found".into()));
+        assert_messages_contain(&results, "Font should contain the '.notdef' glyph.");
     }
 
     #[test]

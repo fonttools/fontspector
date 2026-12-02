@@ -5,7 +5,77 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.10.1 (2026-11-30)
+
+### Chore
+
+ - <csr-id-c0a50f23b3e61f2d49c330e825c35c43b98f0886/> Rework dependencies for new read-fonts API
+   * chore: Git deps be gone
+   
+   * chore: Update fontations deps
+   
+   * chore: Update opentype profile to new fontations API
+   
+   * chore: Adapt everything to new API
+   
+   * chore: Another easy unification
+   
+   * chore: fontc dep update fallout
+ - <csr-id-a9ce32aeb48256085710f8394834f7b69fb53bf7/> Thanks clippy
+
+### Bug Fixes
+
+ - <csr-id-5b989851ea66df063d0bbe03b2c578d3b84a3a66/> update rust crate scraper to 0.29.0
+ - <csr-id-5562435ae0d73720ae3a4ddcfdcc3a1e3e0747a5/> iterate stored post/CFF names; fix empty-name early exit
+   * fix(valid_glyphnames): validate non-CID CFF names; skip CFF2 and CID-keyed CFF
+   
+   Align post 3.0 skip with TrueType-only; CFF v1 with post 3 uses CFF charset names per OpenType spec.
+
+### Test
+
+ - <csr-id-41384ac69e6645bf485fe3bc17fda78b543d97b3/> Port remaining tests to Rust
+   * test: Port more tests to Rust
+   
+   * ci: Remove Python test suite
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 5 commits contributed to the release over the course of 13 calendar days.
+ - 20 days passed between releases.
+ - 5 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 5 unique issues were worked on: [#1021](https://github.com/fonttools/fontspector/issues/1021), [#1031](https://github.com/fonttools/fontspector/issues/1031), [#1032](https://github.com/fonttools/fontspector/issues/1032), [#1036](https://github.com/fonttools/fontspector/issues/1036), [#1052](https://github.com/fonttools/fontspector/issues/1052)
+
+### Thanks Clippy
+
+<csr-read-only-do-not-edit/>
+
+[Clippy](https://github.com/rust-lang/rust-clippy) helped 1 time to make code idiomatic. 
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1021](https://github.com/fonttools/fontspector/issues/1021)**
+    - Update rust crate scraper to 0.29.0 ([`5b98985`](https://github.com/fonttools/fontspector/commit/5b989851ea66df063d0bbe03b2c578d3b84a3a66))
+ * **[#1031](https://github.com/fonttools/fontspector/issues/1031)**
+    - Thanks clippy ([`a9ce32a`](https://github.com/fonttools/fontspector/commit/a9ce32aeb48256085710f8394834f7b69fb53bf7))
+ * **[#1032](https://github.com/fonttools/fontspector/issues/1032)**
+    - Iterate stored post/CFF names; fix empty-name early exit ([`5562435`](https://github.com/fonttools/fontspector/commit/5562435ae0d73720ae3a4ddcfdcc3a1e3e0747a5))
+ * **[#1036](https://github.com/fonttools/fontspector/issues/1036)**
+    - Rework dependencies for new read-fonts API ([`c0a50f2`](https://github.com/fonttools/fontspector/commit/c0a50f23b3e61f2d49c330e825c35c43b98f0886))
+ * **[#1052](https://github.com/fonttools/fontspector/issues/1052)**
+    - Port remaining tests to Rust ([`41384ac`](https://github.com/fonttools/fontspector/commit/41384ac69e6645bf485fe3bc17fda78b543d97b3))
+</details>
+
 ## v1.10.0 (2026-11-10)
+
+### Other
+
+ - <csr-id-e56e2691e0e47599ac84dc63facad84856defa83/> Release fontspector-checkapi v1.10.0, safety bump fontspector-hotfix v0.7.0
 
 ### Chore
 
@@ -69,9 +139,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 6 commits contributed to the release over the course of 22 calendar days.
+ - 7 commits contributed to the release over the course of 22 calendar days.
  - 32 days passed between releases.
- - 6 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 7 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 6 unique issues were worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000), [#1013](https://github.com/fonttools/fontspector/issues/1013), [#948](https://github.com/fonttools/fontspector/issues/948), [#952](https://github.com/fonttools/fontspector/issues/952), [#965](https://github.com/fonttools/fontspector/issues/965), [#998](https://github.com/fonttools/fontspector/issues/998)
 
 ### Commit Details
@@ -92,6 +162,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Add overlaps bit test/fix ([`c4d85c8`](https://github.com/fonttools/fontspector/commit/c4d85c8714b339c96482b30e677a0c711d71a681))
  * **[#998](https://github.com/fonttools/fontspector/issues/998)**
     - Skip unsupported name encodings in family uniqueness check ([`6dfa585`](https://github.com/fonttools/fontspector/commit/6dfa585dfc04078f8bd96a5be6d6c43d8bf32a25))
+ * **Uncategorized**
+    - Release fontspector-checkapi v1.10.0, safety bump fontspector-hotfix v0.7.0 ([`e56e269`](https://github.com/fonttools/fontspector/commit/e56e2691e0e47599ac84dc63facad84856defa83))
 </details>
 
 ## v1.9.0 (2026-10-09)

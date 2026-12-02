@@ -87,12 +87,27 @@ fn points_out_of_bounds(t: &Testable, _context: &Context) -> CheckFnResult {
 
 #[cfg(test)]
 mod tests {
-    use fontspector_checkapi::codetesting::{assert_pass, run_check, test_able};
+    use fontspector_checkapi::{
+        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
+        StatusCode,
+    };
 
     #[test]
     fn test_points_out_of_bounds_pass() {
         let testable = test_able("familysans/FamilySans-Regular.ttf");
         let result = run_check(super::points_out_of_bounds, testable);
         assert_pass(&result);
+    }
+
+    #[test]
+    #[ignore = "Bounds testing for composite glyphs is not implemented"]
+    fn test_points_out_of_bounds_composites() {
+        let testable = test_able("nunito/Nunito-Regular.ttf");
+        let result = run_check(super::points_out_of_bounds, testable);
+        assert_results_contain(
+            &result,
+            StatusCode::Warn,
+            Some("points-out-of-bounds".into()),
+        );
     }
 }

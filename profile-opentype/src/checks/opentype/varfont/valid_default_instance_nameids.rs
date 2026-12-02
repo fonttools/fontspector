@@ -100,8 +100,8 @@ mod tests {
     use super::*;
     use fontspector_checkapi::{
         codetesting::{
-            add_table, assert_messages_contain, assert_pass, assert_results_contain, run_check,
-            test_able,
+            add_table, assert_messages_contain, assert_pass, assert_results_contain, modify_fvar,
+            run_check, set_fvar_instance_postscript_name_id, test_able,
         },
         StatusCode,
     };
@@ -132,5 +132,62 @@ mod tests {
             Some("missing-default-instance".to_string()),
         );
         assert_messages_contain(&results, "The font does not have a default instance.");
+    }
+
+    #[test]
+    fn test_valid_default_instance_nameids_invalid_subfamily_name() {
+        for path in [
+            "cabinvf/Cabin[wdth,wght].ttf",
+            "mutatorsans-vf/MutatorSans-VF.ttf",
+        ] {
+            let mut testable = test_able(path);
+            // The default instance gets a name ID which the font does not contain.
+            modify_fvar(&mut testable, |fvar| {
+                // MutatorSans mixes records with and without a postScriptNameID,
+                // which write-fonts will not let us recompile as-is.
+                for instance in fvar.axis_instance_arrays.instances.iter_mut() {
+                    if instance.post_script_name_id.is_none() {
+                        instance.post_script_name_id = Some(NameId::new(0xFFFF));
+                    }
+                }
+                fvar.axis_instance_arrays
+                    .instances
+                    .get_mut(0)
+                    .unwrap()
+                    .subfamily_name_id = NameId::new(16);
+                Ok(())
+            })
+            .unwrap();
+            let results = run_check(valid_default_instance_nameids, testable);
+            assert_results_contain(
+                &results,
+                StatusCode::Fail,
+                Some("invalid-default-instance-subfamily-name".to_string()),
+            );
+        }
+    }
+
+    #[test]
+    fn test_valid_default_instance_nameids_invalid_postscript_name() {
+        // The non-default instance is given a postScriptNameID, so the default
+        // instance's missing PostScript name no longer matches nameID 6.
+        let mut cabin = test_able("cabinvf/Cabin[wdth,wght].ttf");
+        set_fvar_instance_postscript_name_id(&mut cabin, 1, Some(256)).unwrap();
+        let results = run_check(valid_default_instance_nameids, cabin);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("invalid-default-instance-postscript-name".to_string()),
+        );
+
+        // The default instance's own postScriptNameID is wrong.
+        let mut mutator = test_able("mutatorsans-vf/MutatorSans-VF.ttf");
+        set_fvar_instance_postscript_name_id(&mut mutator, 0, Some(261)).unwrap();
+        let results = run_check(valid_default_instance_nameids, mutator);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("invalid-default-instance-postscript-name".to_string()),
+        );
     }
 }

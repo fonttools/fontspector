@@ -55,7 +55,21 @@ fn foundry_defined_tag_name(t: &Testable, _context: &Context) -> CheckFnResult {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fontspector_checkapi::codetesting::{assert_pass, run_check, test_able};
+    use fontspector_checkapi::{
+        codetesting::{assert_pass, assert_results_contain, modify_fvar, run_check, test_able},
+        StatusCode,
+    };
+    use skrifa::Tag;
+
+    /// Change the tag of the first axis. Coordinates are positional, so the
+    /// instance records do not need to be rewritten.
+    fn set_first_axis_tag(testable: &mut Testable, tag: &[u8; 4]) {
+        modify_fvar(testable, |fvar| {
+            fvar.axis_instance_arrays.axes.get_mut(0).unwrap().axis_tag = Tag::new(tag);
+            Ok(())
+        })
+        .unwrap();
+    }
 
     #[test]
     fn test_foundry_defined_tag_pass() {
@@ -70,5 +84,39 @@ mod tests {
         let testable = test_able("shantell/ShantellSans-Italic[BNCE,INFM,SPAC,wght].ttf");
         let result = run_check(foundry_defined_tag_name, testable);
         assert_pass(&result);
+    }
+
+    #[test]
+    fn test_foundry_defined_tag_names() {
+        let mut testable = test_able("cabinvfbeta/CabinVFBeta.ttf");
+
+        for good_tag in [b"GOOD", b"G009"] {
+            set_first_axis_tag(&mut testable, good_tag);
+            assert_pass(&run_check(foundry_defined_tag_name, testable.clone()));
+        }
+
+        set_first_axis_tag(&mut testable, b"ITAL");
+        let result = run_check(foundry_defined_tag_name, testable.clone());
+        assert_results_contain(
+            &result,
+            StatusCode::Warn,
+            Some("foundry-defined-similar-registered-name".into()),
+        );
+
+        set_first_axis_tag(&mut testable, b"nope");
+        let result = run_check(foundry_defined_tag_name, testable.clone());
+        assert_results_contain(
+            &result,
+            StatusCode::Fail,
+            Some("invalid-foundry-defined-tag-first-letter".into()),
+        );
+
+        set_first_axis_tag(&mut testable, b"N0pe");
+        let result = run_check(foundry_defined_tag_name, testable);
+        assert_results_contain(
+            &result,
+            StatusCode::Fail,
+            Some("invalid-foundry-defined-tag-chars".into()),
+        );
     }
 }

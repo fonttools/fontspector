@@ -5,7 +5,113 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.10.3 (2026-11-30)
+
+### Other
+
+ - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
+   * chore: Update *everyone*'s latest Cargo.toml versions
+   
+   * ci: Fix release infrastructure
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
+    - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+</details>
+
+## v1.10.2 (2026-11-30)
+
+### Other
+
+ - <csr-id-37a2688810a60ccba3603d34794f2c1739842f82/> Release fontspector-profile-googlefonts v1.10.2
+
+### Chore
+
+ - <csr-id-b68a4f05e637d52f55778d83539980b93538bbc0/> Tiny cleanups
+   * ci: Don't need uv any more
+   
+   * chore: Small lint fix on WASM
+ - <csr-id-c0a50f23b3e61f2d49c330e825c35c43b98f0886/> Rework dependencies for new read-fonts API
+   * chore: Git deps be gone
+   
+   * chore: Update fontations deps
+   
+   * chore: Update opentype profile to new fontations API
+   
+   * chore: Adapt everything to new API
+   
+   * chore: Another easy unification
+   
+   * chore: fontc dep update fallout
+ - <csr-id-a9ce32aeb48256085710f8394834f7b69fb53bf7/> Thanks clippy
+
+### Bug Fixes
+
+ - <csr-id-be220040dc01adc184612e30bae80a781d8aa057/> Bump axis registry dep
+ - <csr-id-5b989851ea66df063d0bbe03b2c578d3b84a3a66/> update rust crate scraper to 0.29.0
+
+### Test
+
+ - <csr-id-41384ac69e6645bf485fe3bc17fda78b543d97b3/> Port remaining tests to Rust
+   * test: Port more tests to Rust
+   
+   * ci: Remove Python test suite
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 7 commits contributed to the release over the course of 13 calendar days.
+ - 20 days passed between releases.
+ - 7 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 6 unique issues were worked on: [#1021](https://github.com/fonttools/fontspector/issues/1021), [#1031](https://github.com/fonttools/fontspector/issues/1031), [#1036](https://github.com/fonttools/fontspector/issues/1036), [#1049](https://github.com/fonttools/fontspector/issues/1049), [#1052](https://github.com/fonttools/fontspector/issues/1052), [#1055](https://github.com/fonttools/fontspector/issues/1055)
+
+### Thanks Clippy
+
+<csr-read-only-do-not-edit/>
+
+[Clippy](https://github.com/rust-lang/rust-clippy) helped 1 time to make code idiomatic. 
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1021](https://github.com/fonttools/fontspector/issues/1021)**
+    - Update rust crate scraper to 0.29.0 ([`5b98985`](https://github.com/fonttools/fontspector/commit/5b989851ea66df063d0bbe03b2c578d3b84a3a66))
+ * **[#1031](https://github.com/fonttools/fontspector/issues/1031)**
+    - Thanks clippy ([`a9ce32a`](https://github.com/fonttools/fontspector/commit/a9ce32aeb48256085710f8394834f7b69fb53bf7))
+ * **[#1036](https://github.com/fonttools/fontspector/issues/1036)**
+    - Rework dependencies for new read-fonts API ([`c0a50f2`](https://github.com/fonttools/fontspector/commit/c0a50f23b3e61f2d49c330e825c35c43b98f0886))
+ * **[#1049](https://github.com/fonttools/fontspector/issues/1049)**
+    - Bump axis registry dep ([`be22004`](https://github.com/fonttools/fontspector/commit/be220040dc01adc184612e30bae80a781d8aa057))
+ * **[#1052](https://github.com/fonttools/fontspector/issues/1052)**
+    - Port remaining tests to Rust ([`41384ac`](https://github.com/fonttools/fontspector/commit/41384ac69e6645bf485fe3bc17fda78b543d97b3))
+ * **[#1055](https://github.com/fonttools/fontspector/issues/1055)**
+    - Tiny cleanups ([`b68a4f0`](https://github.com/fonttools/fontspector/commit/b68a4f05e637d52f55778d83539980b93538bbc0))
+ * **Uncategorized**
+    - Release fontspector-profile-googlefonts v1.10.2 ([`37a2688`](https://github.com/fonttools/fontspector/commit/37a2688810a60ccba3603d34794f2c1739842f82))
+</details>
+
 ## v1.10.1 (2026-11-10)
+
+### Other
+
+ - <csr-id-9fb56540a5b5fb1895001f845ba9d19758cfd57a/> Release fontspector-profile-googlefonts v1.10.1
 
 ### Chore
 
@@ -20,9 +126,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 1 commit contributed to the release.
+ - 2 commits contributed to the release.
  - 32 days passed between releases.
- - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 2 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 1 unique issue was worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000)
 
 ### Commit Details
@@ -33,6 +139,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
  * **[#1000](https://github.com/fonttools/fontspector/issues/1000)**
     - Hide sourcefixes behind feature to slim deps ([`72c96f7`](https://github.com/fonttools/fontspector/commit/72c96f7ba104074edfb9f5e52a682faaa13cd1bd))
+ * **Uncategorized**
+    - Release fontspector-profile-googlefonts v1.10.1 ([`9fb5654`](https://github.com/fonttools/fontspector/commit/9fb56540a5b5fb1895001f845ba9d19758cfd57a))
 </details>
 
 ## v1.10.0 (2026-10-09)

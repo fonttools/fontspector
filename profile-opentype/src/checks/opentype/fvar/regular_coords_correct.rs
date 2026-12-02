@@ -53,7 +53,7 @@ fn regular_coords_correct(t: &Testable, _context: &Context) -> CheckFnResult {
         }
 
         if let Some(actual) = regular_location.get("opsz") {
-            if !(10.0..16.0).contains(actual) {
+            if !(10.0..=16.0).contains(actual) {
                 problems.push(Status::warn(
                     "opsz",
                     &format!(
@@ -76,9 +76,13 @@ fn regular_coords_correct(t: &Testable, _context: &Context) -> CheckFnResult {
 mod tests {
     use super::*;
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, modify_fvar, run_check,
+            set_fvar_instance_coordinate, test_able,
+        },
         StatusCode,
     };
+    use skrifa::raw::types::NameId;
 
     #[test]
     fn test_regular_coords_pass() {
@@ -99,5 +103,134 @@ mod tests {
         let testable = test_able("varfont/OpenSans-Italic[wdth,wght].ttf");
         let result = run_check(regular_coords_correct, testable);
         assert_pass(&result);
+    }
+
+    /// Rename the Regular instance to Medium (nameID 259), leaving no instance
+    /// called "Regular".
+    fn rename_regular_to_medium(testable: &mut Testable) {
+        modify_fvar(testable, |fvar| {
+            fvar.axis_instance_arrays
+                .instances
+                .get_mut(0)
+                .unwrap()
+                .subfamily_name_id = NameId::new(259);
+            Ok(())
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn test_regular_coords_wght() {
+        let mut testable = test_able("cabinvfbeta/CabinVFBeta.ttf");
+        assert_pass(&run_check(regular_coords_correct, testable.clone()));
+
+        set_fvar_instance_coordinate(&mut testable, 0, "wght", 500.0).unwrap();
+        let result = run_check(regular_coords_correct, testable.clone());
+        assert_results_contain(&result, StatusCode::Fail, Some("wght-not-400".into()));
+
+        rename_regular_to_medium(&mut testable);
+        let result = run_check(regular_coords_correct, testable);
+        assert_results_contain(
+            &result,
+            StatusCode::Fail,
+            Some("no-regular-instance".into()),
+        );
+        assert_messages_contain(&result, "\"Regular\" instance not present.");
+    }
+
+    #[test]
+    fn test_regular_coords_wdth() {
+        let mut testable = test_able("cabinvfbeta/CabinVFBeta.ttf");
+        assert_pass(&run_check(regular_coords_correct, testable.clone()));
+
+        set_fvar_instance_coordinate(&mut testable, 0, "wdth", 0.0).unwrap();
+        let result = run_check(regular_coords_correct, testable.clone());
+        assert_results_contain(&result, StatusCode::Fail, Some("wdth-not-100".into()));
+
+        rename_regular_to_medium(&mut testable);
+        let result = run_check(regular_coords_correct, testable);
+        assert_results_contain(
+            &result,
+            StatusCode::Fail,
+            Some("no-regular-instance".into()),
+        );
+    }
+
+    #[test]
+    fn test_regular_coords_slnt_and_ital() {
+        // Regenerate from the workspace root:
+        // from fontTools.ttLib import TTFont
+        // from fontTools.ttLib.tables._f_v_a_r import Axis
+        // font = TTFont("resources/test/cabinvfbeta/CabinVFBeta.ttf")
+        // font.recalcTimestamp = False
+        // for i, (tag, minimum, default, maximum, label) in enumerate(
+        //     [
+        //         ("slnt", -10, 0, 0, "Slant"),
+        //         ("ital", 0, 0, 1, "Italic"),
+        //         ("opsz", 8, 12, 72, "Optical Size"),
+        //     ]
+        // ):
+        //     axis = Axis()
+        //     axis.axisTag = tag
+        //     axis.minValue = minimum
+        //     axis.defaultValue = default
+        //     axis.maxValue = maximum
+        //     axis.axisNameID = 300 + i
+        //     font["fvar"].axes.append(axis)
+        //     for instance in font["fvar"].instances:
+        //         instance.coordinates[tag] = default
+        //     font["name"].setName(label, axis.axisNameID, 3, 1, 0x409)
+        // for tag in ("gvar", "avar", "HVAR", "MVAR"):
+        //     if tag in font:
+        //         del font[tag]
+        // font.save("resources/test/cabinvfbeta/CabinVFBeta-extra-axes.ttf")
+        let base = test_able("cabinvfbeta/CabinVFBeta-extra-axes.ttf");
+        assert_pass(&run_check(regular_coords_correct, base.clone()));
+
+        for (axis, bad_value) in [("slnt", 12.0), ("ital", 123.0)] {
+            let mut testable = base.clone();
+            set_fvar_instance_coordinate(&mut testable, 0, axis, bad_value).unwrap();
+            let result = run_check(regular_coords_correct, testable.clone());
+            assert_results_contain(&result, StatusCode::Fail, Some(format!("{axis}-not-0")));
+
+            set_fvar_instance_coordinate(&mut testable, 0, axis, 0.0).unwrap();
+            assert_pass(&run_check(regular_coords_correct, testable.clone()));
+
+            rename_regular_to_medium(&mut testable);
+            let result = run_check(regular_coords_correct, testable);
+            assert_results_contain(
+                &result,
+                StatusCode::Fail,
+                Some("no-regular-instance".into()),
+            );
+        }
+    }
+
+    #[test]
+    fn test_regular_coords_opsz() {
+        // CabinVFBeta-extra-axes.ttf is generated in test_regular_coords_slnt_and_ital.
+        let base = test_able("cabinvfbeta/CabinVFBeta-extra-axes.ttf");
+
+        for bad_value in [9.0, 17.0] {
+            let mut testable = base.clone();
+            set_fvar_instance_coordinate(&mut testable, 0, "opsz", bad_value).unwrap();
+            let result = run_check(regular_coords_correct, testable);
+            assert_results_contain(&result, StatusCode::Warn, Some("opsz".into()));
+        }
+
+        for good_value in [10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0] {
+            let mut testable = base.clone();
+            set_fvar_instance_coordinate(&mut testable, 0, "opsz", good_value).unwrap();
+            assert_pass(&run_check(regular_coords_correct, testable));
+        }
+
+        let mut testable = base.clone();
+        rename_regular_to_medium(&mut testable);
+        let result = run_check(regular_coords_correct, testable);
+        assert_results_contain(
+            &result,
+            StatusCode::Fail,
+            Some("no-regular-instance".into()),
+        );
     }
 }

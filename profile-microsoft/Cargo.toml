@@ -1,6 +1,6 @@
 [package]
 name = "fontspector-profile-microsoft"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2021"
 description = "Fontspector checks for Microsoft font conformance"
 repository = "https://github.com/fonttools/fontspector"
@@ -18,7 +18,7 @@ path = "src/main.rs"
 fontspector-checkapi = { path = "../fontspector-checkapi", features = [
     "kurbo",
     "plugin",
-], version = "1.0.0" }
+], version = "1.10.1" }
 skrifa = { workspace = true }
 write-fonts = { workspace = true }
 regex = { workspace = true }

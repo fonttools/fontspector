@@ -26,18 +26,21 @@ jobs:
           cache-workspace-crates: true
       - name: Build
         run: cargo build --all
-      - name: Install uv
-        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
       - name: Run tests
         run: |
           cargo test --verbose --workspace --exclude fontspector-web
-          uv venv .venv
-          . .venv/bin/activate
-          uv pip install maturin pytest
-          cd fontspector-py
-          maturin build
-          uv pip install ../target/wheels/fontspector*.whl
-          uv run pytest tests --verbose
+
+  dependency-versions:
+    name: Check workspace dependency versions
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - name: Check for missing or mismatched dependency versions
+        run: python3 scripts/publishable.py > /dev/null
 
   formatting:
     runs-on: ubuntu-latest

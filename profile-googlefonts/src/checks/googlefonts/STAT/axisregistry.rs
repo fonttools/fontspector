@@ -177,3 +177,84 @@ fn axisregistry(t: &Testable, _context: &Context) -> CheckFnResult {
         ));
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::axisregistry;
+    use fontspector_checkapi::codetesting::{
+        assert_pass, assert_results_contain, run_check, test_able,
+    };
+    use fontspector_checkapi::StatusCode;
+
+    #[test]
+    fn test_axisregistry() {
+        // Cabin uses "Regular" instead of "Roman" on its 'ital' axis.
+        let results = run_check(axisregistry, test_able("cabinvf/Cabin[wdth,wght].ttf"));
+        assert_results_contain(&results, StatusCode::Fail, Some("invalid-name".into()));
+
+        assert_pass(&run_check(
+            axisregistry,
+            test_able("librecaslontext/LibreCaslonText[wght].ttf"),
+        ));
+
+        // Regenerate the LibreCaslonText STAT fixtures from the workspace root:
+        // from fontTools.ttLib import TTFont
+        // from fontTools.otlLib.builder import buildStatTable
+        // source = "resources/test/librecaslontext/LibreCaslonText[wght].ttf"
+        // font = TTFont(source)
+        // font.recalcTimestamp = False
+        // font["STAT"].table.AxisValueArray.AxisValue[3].Value = 800
+        // font.save("resources/test/librecaslontext/LibreCaslonText-bad-bold-800.ttf")
+        // font = TTFont(source)
+        // font.recalcTimestamp = False
+        // font["STAT"].table.AxisValueArray = None
+        // font.save("resources/test/librecaslontext/LibreCaslonText-no-axis-values.ttf")
+        // for name, bad in (
+        //     ("LibreCaslonText-MORF-STAT.ttf", False),
+        //     ("LibreCaslonText-MORF-bad-800.ttf", True),
+        // ):
+        //     font = TTFont(source)
+        //     font.recalcTimestamp = False
+        //     buildStatTable(
+        //         font,
+        //         [
+        //             {"tag": "MORF", "name": "Morph", "values": [
+        //                 {"name": "Foo", "value": 0},
+        //                 {"name": "Bar", "value": 100},
+        //             ]},
+        //             {"tag": "wght", "name": "Weight", "values": [
+        //                 {"name": "Regular", "value": 400, "flags": 0x2},
+        //                 {"name": "Bold", "value": 800 if bad else 700},
+        //             ]},
+        //         ],
+        //     )
+        //     font.save(f"resources/test/librecaslontext/{name}")
+
+        let results = run_check(
+            axisregistry,
+            test_able("librecaslontext/LibreCaslonText-bad-bold-800.ttf"),
+        );
+        assert_results_contain(&results, StatusCode::Fail, Some("bad-coordinate".into()));
+
+        let results = run_check(
+            axisregistry,
+            test_able("librecaslontext/LibreCaslonText-no-axis-values.ttf"),
+        );
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("missing-axis-values".into()),
+        );
+
+        assert_pass(&run_check(
+            axisregistry,
+            test_able("librecaslontext/LibreCaslonText-MORF-STAT.ttf"),
+        ));
+
+        let results = run_check(
+            axisregistry,
+            test_able("librecaslontext/LibreCaslonText-MORF-bad-800.ttf"),
+        );
+        assert_results_contain(&results, StatusCode::Fail, Some("bad-coordinate".into()));
+    }
+}

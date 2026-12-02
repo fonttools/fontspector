@@ -6,6 +6,10 @@
     {
       "matchPackageNames": ["/pyo3/", "pythonize"],
       "groupName": "pyo3"
+    },
+    {
+      "matchPackageNames": ["read-fonts", "write-fonts", "skrifa"],
+      "groupName": "fontations"
     }
   ]
 }

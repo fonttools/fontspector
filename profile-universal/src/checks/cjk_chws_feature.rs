@@ -64,12 +64,57 @@ fn cjk_chws_feature(f: &Testable, context: &Context) -> CheckFnResult {
 #[cfg(test)]
 mod tests {
     use super::cjk_chws_feature;
-    use fontspector_checkapi::codetesting::{assert_skip, run_check, test_able};
+    use fontspector_checkapi::{
+        codetesting::{assert_pass, assert_results_contain, assert_skip, run_check, test_able},
+        StatusCode,
+    };
 
     #[test]
     fn test_cjk_chws_feature_skip_not_cjk() {
         let testable = test_able("cabin/Cabin-Regular.ttf");
         let results = run_check(cjk_chws_feature, testable);
         assert_skip(&results);
+    }
+
+    #[test]
+    fn test_cjk_chws_features_missing_and_present() {
+        // Regenerate the fixtures from the workspace root:
+        // from fontTools import subset
+        // from fontTools.ttLib import TTFont
+        // from fontTools.ttLib.tables.otTables import Feature, FeatureRecord
+        // font = TTFont("fontspector-py/data/test/cjk/YujiBoku-Regular.ttf")
+        // font.recalcTimestamp = False
+        // cps = sorted(cp for cp in font.getBestCmap() if 0x4e00 <= cp <= 0x9fff)[:200]
+        // options = subset.Options()
+        // options.layout_features = ["*"]
+        // subsetter = subset.Subsetter(options)
+        // subsetter.populate(unicodes=cps)
+        // subsetter.subset(font)
+        // font.save("resources/test/cjk/YujiBoku-chws-missing.ttf")
+        // for tag in ("chws", "vchw"):
+        //     record = FeatureRecord()
+        //     record.FeatureTag = tag
+        //     record.Feature = Feature()
+        //     record.Feature.FeatureParams = None
+        //     record.Feature.LookupListIndex = []
+        //     record.Feature.LookupCount = 0
+        //     font["GSUB"].table.FeatureList.FeatureRecord.append(record)
+        // font["GSUB"].table.FeatureList.FeatureRecord.sort(key=lambda r: r.FeatureTag)
+        // font.save("resources/test/cjk/YujiBoku-chws-present.ttf")
+        let missing = test_able("cjk/YujiBoku-chws-missing.ttf");
+        let results = run_check(cjk_chws_feature, missing);
+        assert_results_contain(
+            &results,
+            StatusCode::Warn,
+            Some("missing-chws-feature".into()),
+        );
+        assert_results_contain(
+            &results,
+            StatusCode::Warn,
+            Some("missing-vchw-feature".into()),
+        );
+
+        let present = test_able("cjk/YujiBoku-chws-present.ttf");
+        assert_pass(&run_check(cjk_chws_feature, present));
     }
 }

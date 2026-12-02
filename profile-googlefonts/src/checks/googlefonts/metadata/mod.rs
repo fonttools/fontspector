@@ -25,7 +25,9 @@ pub use reserved_font_name::reserved_font_name;
 pub use subsets_correct::subsets_correct;
 pub use validate::validate;
 
-pub(crate) use gf_metadata::{DesignerInfoProto, FamilyProto};
+#[cfg(not(target_family = "wasm"))]
+pub(crate) use gf_metadata::DesignerInfoProto;
+pub(crate) use gf_metadata::FamilyProto;
 
 use fontspector_checkapi::{FontspectorError, Testable};
 

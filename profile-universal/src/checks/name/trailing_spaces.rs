@@ -112,10 +112,13 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use fontspector_checkapi::{
-        codetesting::{assert_messages_contain, assert_results_contain, run_check_with_config},
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, run_check,
+            run_check_with_config, test_able,
+        },
         StatusCode, Testable, TestableType,
     };
-    use skrifa::raw::types::NameId;
+    use skrifa::raw::{types::NameId, FontRef, TableProvider};
     use std::collections::HashMap;
     use write_fonts::{
         tables::{
@@ -153,5 +156,56 @@ mod tests {
             StatusCode::Fail,
             Some("leading-space".to_string()),
         );
+    }
+
+    #[test]
+    fn test_trailing_spaces_in_each_name_record() {
+        let testable = test_able("cabin/Cabin-Regular.ttf");
+        assert_pass(&run_check(super::trailing_spaces, testable.clone()));
+
+        let font = FontRef::new(&testable.contents).unwrap();
+        let name = font.name().unwrap();
+        for (index, target) in name.name_record().iter().enumerate() {
+            let records = name
+                .name_record()
+                .iter()
+                .enumerate()
+                .map(|(i, record)| {
+                    let mut value = record.string(name.string_data()).unwrap().to_string();
+                    if i == index {
+                        value.push(' ');
+                    }
+                    NameRecord::new(
+                        record.platform_id(),
+                        record.encoding_id(),
+                        record.language_id(),
+                        record.name_id(),
+                        value.into(),
+                    )
+                })
+                .collect();
+            let contents = FontBuilder::new()
+                .add_table(&Name::new(records))
+                .unwrap()
+                .copy_missing_tables(font.clone())
+                .build();
+            let modified = Testable::new_with_contents("cabin.ttf", contents);
+            let results = run_check(super::trailing_spaces, modified);
+            assert_results_contain(
+                &results,
+                StatusCode::Fail,
+                Some("trailing-space".to_string()),
+            );
+            assert_messages_contain(
+                &results,
+                &format!(
+                    "Name table record {}/{}/{}/{} has trailing spaces",
+                    target.platform_id(),
+                    target.encoding_id(),
+                    target.language_id(),
+                    target.name_id()
+                ),
+            );
+        }
     }
 }

@@ -110,3 +110,19 @@ fn tnum_glyphs_equal_widths(t: &Testable, context: &Context) -> CheckFnResult {
     }
     return_result(problems)
 }
+
+#[cfg(test)]
+mod tests {
+    use fontspector_checkapi::codetesting::{assert_pass, run_check, test_able};
+
+    #[test]
+    fn test_tnum_glyphs_equal_widths() {
+        for path in [
+            "montserrat/Montserrat-Regular.ttf",
+            "ubuntusans/UbuntuSans[wdth,wght].ttf",
+        ] {
+            let results = run_check(super::tnum_glyphs_equal_widths, test_able(path));
+            assert_pass(&results);
+        }
+    }
+}
