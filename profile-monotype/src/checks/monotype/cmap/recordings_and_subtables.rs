@@ -2,7 +2,7 @@ use fontspector_checkapi::{prelude::*, testfont, FileTypeConvert};
 use skrifa::raw::{tables::cmap::PlatformId, TableProvider};
 
 #[check(
-    id = "monotype/cmap_recordings_and_subtables",
+    id = "monotype/cmap/recordings_and_subtables",
     rationale = "
         Check if the font has at least one cmap encoding records matching one of the below:
             platform 0 (Unicode), encoding 3 (Unicode BMP only) or 4 (Unicode full repertoire)
@@ -13,7 +13,7 @@ use skrifa::raw::{tables::cmap::PlatformId, TableProvider};
     proposal = "https://github.com/Monotype/fontspector/issues/9",
     title = "Checking cmap recordings and subtables."
 )]
-fn cmap_recordings_and_subtables(t: &Testable, _context: &Context) -> CheckFnResult {
+fn recordings_and_subtables(t: &Testable, _context: &Context) -> CheckFnResult {
     let font = testfont!(t);
     let cmap = font.font().cmap()?;
 
@@ -87,7 +87,7 @@ fn cmap_recordings_and_subtables(t: &Testable, _context: &Context) -> CheckFnRes
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 #[cfg(test)]
 mod tests {
-    use super::cmap_recordings_and_subtables;
+    use super::recordings_and_subtables;
 
     use fontspector_checkapi::{
         codetesting::{assert_pass, assert_results_contain, run_check, test_able},
@@ -148,14 +148,14 @@ mod tests {
     }
 
     #[test]
-    fn test_cmap_recordings_and_subtables_pass() {
+    fn test_recordings_and_subtables_pass() {
         let testable = test_able("montserrat/Montserrat-Regular.ttf");
-        let results = run_check(cmap_recordings_and_subtables, testable);
+        let results = run_check(recordings_and_subtables, testable);
         assert_pass(&results);
     }
 
     #[test]
-    fn test_cmap_recordings_and_subtables_fail() {
+    fn test_recordings_and_subtables_fail() {
         let mut testable = test_able("montserrat/Montserrat-Regular.ttf");
         let f = fontspector_checkapi::prelude::TTF
             .from_testable(&testable)
@@ -164,7 +164,7 @@ mod tests {
         cmap.encoding_records.clear();
         testable.set(f.rebuild_with_new_table(&cmap).unwrap());
 
-        let results = run_check(cmap_recordings_and_subtables, testable);
+        let results = run_check(recordings_and_subtables, testable);
         assert_results_contain(
             &results,
             StatusCode::Fail,
@@ -207,7 +207,7 @@ mod tests {
 
         testable.set(f.rebuild_with_new_table(&cmap).unwrap());
 
-        let results = run_check(cmap_recordings_and_subtables, testable);
+        let results = run_check(recordings_and_subtables, testable);
         assert_results_contain(
             &results,
             StatusCode::Fail,

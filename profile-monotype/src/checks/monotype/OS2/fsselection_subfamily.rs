@@ -30,7 +30,7 @@ fn name_implies_bold(subfamily: &str) -> bool {
 }
 
 #[check(
-    id = "monotype/fsselection_subfamily",
+    id = "monotype/OS2/fsselection_subfamily",
     rationale = "
         Clearance asks whether OS/2.fsSelection italic and bold bits are consistent
         with the name-table subfamily (name ID 2). Name ID 17 is not used: RIBBI

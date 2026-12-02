@@ -19,7 +19,7 @@ fn is_unicode_bmp_encoding(platform_id: PlatformId, encoding_id: u16) -> bool {
 }
 
 #[check(
-    id = "monotype/bmp_has_cmap_format4_subtable",
+    id = "monotype/cmap/bmp_has_cmap_format4_subtable",
     rationale = "
         According to the OpenType specification, fonts that support only Unicode
         characters in the Basic Multilingual Plane (BMP, U+0000–U+FFFF) must

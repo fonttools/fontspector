@@ -5,7 +5,7 @@ use skrifa::raw::TableProvider;
 // replace fontwerk/embedding_bit and other similar checks
 
 #[check(
-    id = "monotype/fstype",
+    id = "monotype/OS2/fstype",
     rationale = "
         According to Monotype the value of the OS/2.fstype (also known as 'Embedding bit') field must be:
         1. for retail: Print & Preview (Bit 4).
@@ -15,7 +15,7 @@ use skrifa::raw::TableProvider;
 )]
 fn fstype(t: &Testable, context: &Context) -> CheckFnResult {
     let f = testfont!(t);
-    let config = context.local_config("monotype/fstype");
+    let config = context.local_config("monotype/OS2/fstype");
     let expected_fstype_value = config.get("fstype_value")
         .ok_or(FontspectorError::skip(
             "no-fstype-value",
@@ -67,7 +67,10 @@ mod tests {
     #[test]
     fn test_fstype_pass() {
         let testable = test_able("montserrat/Montserrat-Regular.ttf");
-        let config = HashMap::from([("monotype/fstype".to_string(), json!({"fstype_value": 0}))]);
+        let config = HashMap::from([(
+            "monotype/OS2/fstype".to_string(),
+            json!({"fstype_value": 0}),
+        )]);
         let results = run_check_with_config(super::fstype, TestableType::Single(&testable), config);
         assert_pass(&results);
     }
@@ -75,7 +78,10 @@ mod tests {
     #[test]
     fn test_fstype_fail() {
         let testable = test_able("montserrat/Montserrat-Regular.ttf");
-        let config = HashMap::from([("monotype/fstype".to_string(), json!({"fstype_value": 4}))]);
+        let config = HashMap::from([(
+            "monotype/OS2/fstype".to_string(),
+            json!({"fstype_value": 4}),
+        )]);
         let results = run_check_with_config(super::fstype, TestableType::Single(&testable), config);
         assert_results_contain(&results, StatusCode::Fail, Some("fstype".to_string()));
         assert_messages_contain(
