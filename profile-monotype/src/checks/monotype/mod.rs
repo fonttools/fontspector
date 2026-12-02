@@ -15,4 +15,4 @@ pub use unnecessary_tables::unnecessary_tables;
 pub use vertical_metrics_sane::vertical_metrics_sane;
 pub use wrong_table_tags::wrong_table_tags;
 pub use OS2::{fsselection_subfamily, fstype, weightclass, widthclass};
-pub use STAT::{axis_value_names, fvar_axis_names, table_elided_fallback_name};
+pub use STAT::{axis_value_names, elided_fallback_name, fvar_axis_names};
