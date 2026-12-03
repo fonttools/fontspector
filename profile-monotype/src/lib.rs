@@ -59,27 +59,24 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
                 "monotype/unnecessary_tables",
                 HashMap::from([
                     (
-                        "unnecessary_table_tags".to_string(),
+                        "unnecessary_tables".to_string(),
                         json!([
-                            "LINO", "SLST", "FFTM", "PfEd", "TeX ", "BDF ",
-                            "bdat", "bloc", "ADFH", "SPRK"
+                            "TSI", "FFTM", "PfEd", "TeX ", "LINO", "POEM", "SPRK", "ADFH", "MT",
+                            "ASC", "SOPG", "BUSG", "ESAB", "ONIL", "VIST", "FEDG", "SLST", "BDF ",
+                            "bdat", "bloc", "edt", "ABA"
                         ]),
                     ),
                     (
-                        "unnecessary_table_tags_cff".to_string(),
-                        json!(["gasp", "cvt ", "fpgm", "glyf", "loca", "prep"]),
+                        "unnecessary_cff_tables".to_string(),
+                        json!(["gasp", "cvt ", "kern"]),
                     ),
                     (
-                        "unnecessary_table_tags_ttf".to_string(),
+                        "unnecessary_ttf_tables".to_string(),
                         json!(["VORG"]),
                     ),
                     (
-                        "unnecessary_table_tags_variable".to_string(),
+                        "unnecessary_varfont_tables".to_string(),
                         json!(["kern"]),
-                    ),
-                    (
-                        "unnecessary_table_prefixes".to_string(),
-                        json!(["TSI", "MT", "ASC", "edt", "ABA"]),
                     ),
                 ]),
             )

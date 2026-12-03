@@ -1,14 +1,14 @@
 use fontspector_checkapi::{prelude::*, skip, testfont, FileTypeConvert, Metadata};
 use serde_json::{json, Value};
 
-fn parse_table_tags(config: &Value, key: &str) -> Result<Vec<[u8; 4]>, Status> {
+fn parse_table_list(config: &Value, key: &str) -> Result<Vec<String>, Status> {
     let Some(arr) = config.get(key).and_then(|v| v.as_array()) else {
         return Err(Status::fail(
             "invalid-config",
             &format!("Missing or non-array config key '{key}' for monotype/unnecessary_tables."),
         ));
     };
-    let mut tags = Vec::with_capacity(arr.len());
+    let mut patterns = Vec::with_capacity(arr.len());
     for entry in arr {
         let Some(s) = entry.as_str() else {
             return Err(Status::fail(
@@ -16,45 +16,57 @@ fn parse_table_tags(config: &Value, key: &str) -> Result<Vec<[u8; 4]>, Status> {
                 &format!("Config key '{key}' must contain only strings."),
             ));
         };
-        if s.len() != 4 || !s.is_ascii() {
+        if !s.is_ascii() {
             return Err(Status::fail(
                 "invalid-config",
-                &format!("Invalid table tag '{s}' in '{key}': must be exactly 4 ASCII bytes."),
+                &format!("Invalid entry '{s}' in '{key}': must be ASCII."),
             ));
         }
-        let bytes = s.as_bytes();
-        #[allow(clippy::indexing_slicing)] // Definition of a Tag...
-        tags.push([bytes[0], bytes[1], bytes[2], bytes[3]]);
+        match s.len() {
+            1..=4 => patterns.push(s.to_string()),
+            _ => {
+                return Err(Status::fail(
+                    "invalid-config",
+                    &format!(
+                        "Invalid entry '{s}' in '{key}': must be 4 characters (tag) or 1–3 (prefix)."
+                    ),
+                ));
+            }
+        }
     }
-    Ok(tags)
+    Ok(patterns)
 }
 
-fn parse_prefixes(config: &Value, key: &str) -> Result<Vec<String>, Status> {
-    let Some(arr) = config.get(key).and_then(|v| v.as_array()) else {
-        return Err(Status::fail(
-            "invalid-config",
-            &format!("Missing or non-array config key '{key}' for monotype/unnecessary_tables."),
-        ));
-    };
-    let mut prefixes = Vec::with_capacity(arr.len());
-    for entry in arr {
-        let Some(s) = entry.as_str() else {
-            return Err(Status::fail(
-                "invalid-config",
-                &format!("Config key '{key}' must contain only strings."),
-            ));
-        };
-        if s.is_empty() || s.len() >= 4 || !s.is_ascii() {
-            return Err(Status::fail(
-                "invalid-config",
-                &format!(
-                    "Invalid table prefix '{s}' in '{key}': must be ASCII and 1–3 characters."
-                ),
-            ));
-        }
-        prefixes.push(s.to_string());
-    }
-    Ok(prefixes)
+fn font_table_names(f: &fontspector_checkapi::TestFont<'_>) -> Vec<String> {
+    f.font()
+        .table_directory
+        .table_records()
+        .iter()
+        .map(|record| record.tag().to_string())
+        .collect()
+}
+
+/// Tables in the font whose tag matches any config entry (`starts_with`; 4-char tags are exact
+/// because OpenType table names are always four bytes).
+fn matching_tables(patterns: &[String], font_tables: &[String]) -> Vec<String> {
+    font_tables
+        .iter()
+        .filter(|table| patterns.iter().any(|pattern| table.starts_with(pattern)))
+        .cloned()
+        .collect()
+}
+
+fn fail_for_tables(code: &str, tables: &[String]) -> Status {
+    let message = format!(
+        "This font contains the following unnecessary tables:\n\n    {}",
+        tables.join("\n    ")
+    );
+    let mut status = Status::fail(code, &message);
+    status.add_metadata(Metadata::FontProblem {
+        message: message.clone(),
+        context: Some(json!({ "unnecessary_tables": tables, "code": code })),
+    });
+    status
 }
 
 #[check(
@@ -63,96 +75,71 @@ fn parse_prefixes(config: &Value, key: &str) -> Result<Vec<String>, Status> {
     rationale = "
         Unnecessary tables (private tables and embedded bitmap tables).
 
-        This check loads tag and prefix lists from configuration. Profile defaults
-        apply when keys are omitted. Example:
+        Configuration uses one string list per status code. Each entry is either an exact
+        4-character OpenType table tag or a 1–3 character prefix matched with `starts_with`.
+        Example:
 
         ```
-        [monotype/unnecessary_tables]
-        unnecessary_table_tags = [ \"LINO\", \"FFTM\" ]
-        unnecessary_table_tags_cff = [ \"gasp\", \"cvt \" ]
-        unnecessary_table_tags_ttf = [ \"VORG\" ]
-        unnecessary_table_tags_variable = [ \"kern\" ]
-        unnecessary_table_prefixes = [ \"TSI\", \"MT\", \"ASC\", \"edt\", \"ABA\" ]
+        [\"monotype/unnecessary_tables\"]
+        unnecessary_tables = [ \"LINO\", \"FFTM\", \"MT\", \"ASC\" ]
+        unnecessary_cff_tables = [ \"gasp\", \"cvt \", \"kern\" ]
+        unnecessary_ttf_tables = [ \"VORG\" ]
+        unnecessary_varfont_tables = [ \"kern\" ]
         ```
     ",
-    proposal = "https://github.com/Monotype/fontspector/issues/17"
+    proposal = "https://github.com/Monotype/fontspector/issues/44"
 )]
 fn unnecessary_tables(t: &Testable, context: &Context) -> CheckFnResult {
     let f = testfont!(t);
     let config = context.local_config("monotype/unnecessary_tables");
 
-    let base_tags = match parse_table_tags(&config, "unnecessary_table_tags") {
+    let base_patterns = match parse_table_list(&config, "unnecessary_tables") {
         Ok(v) => v,
         Err(status) => return return_result(vec![status]),
     };
-    let cff_tags = match parse_table_tags(&config, "unnecessary_table_tags_cff") {
+    let cff_patterns = match parse_table_list(&config, "unnecessary_cff_tables") {
         Ok(v) => v,
         Err(status) => return return_result(vec![status]),
     };
-    let ttf_tags = match parse_table_tags(&config, "unnecessary_table_tags_ttf") {
+    let ttf_patterns = match parse_table_list(&config, "unnecessary_ttf_tables") {
         Ok(v) => v,
         Err(status) => return return_result(vec![status]),
     };
-    let variable_tags = match parse_table_tags(&config, "unnecessary_table_tags_variable") {
+    let varfont_patterns = match parse_table_list(&config, "unnecessary_varfont_tables") {
         Ok(v) => v,
         Err(status) => return return_result(vec![status]),
     };
-    let prefixes = match parse_prefixes(&config, "unnecessary_table_prefixes") {
-        Ok(v) => v,
-        Err(status) => return return_result(vec![status]),
-    };
-
-    let mut unnecessary_table_tags = base_tags;
-    if f.is_variable_font() {
-        unnecessary_table_tags.extend(variable_tags);
-    }
 
     let version = f.font().table_directory.sfnt_version();
-    if version == 0x4F54544F {
-        // CFF and CFF2
-        unnecessary_table_tags.extend(cff_tags);
-    } else if version == 0x00010000 {
-        // TrueType
-        unnecessary_table_tags.extend(ttf_tags);
-    } else {
+    if version != 0x4F54544F && version != 0x00010000 {
         skip!("unknown-sfnt-version", "Unknown sfnt version encountered");
     }
 
+    let font_tables = font_table_names(&f);
     let mut problems: Vec<Status> = vec![];
-    let mut found_unnecessary_tables: Vec<String> = vec![];
 
-    for tag in &unnecessary_table_tags {
-        if f.has_table(tag) {
-            found_unnecessary_tables.push(String::from_utf8(tag.to_vec()).map_err(|_| {
-                FontspectorError::General(format!("Font tag '{:?}' wasn't UTF8?", tag.to_vec()))
-            })?);
+    let base_matches = matching_tables(&base_patterns, &font_tables);
+    if !base_matches.is_empty() {
+        problems.push(fail_for_tables("unnecessary-tables", &base_matches));
+    }
+
+    if f.is_variable_font() {
+        let var_matches = matching_tables(&varfont_patterns, &font_tables);
+        if !var_matches.is_empty() {
+            problems.push(fail_for_tables("unnecessary-varfont-tables", &var_matches));
         }
     }
 
-    let font_tables = f
-        .font()
-        .table_directory
-        .table_records()
-        .iter()
-        .map(|record| record.tag().to_string())
-        .collect::<Vec<_>>();
-    for table in font_tables {
-        if prefixes.iter().any(|p| table.starts_with(p)) {
-            found_unnecessary_tables.push(table);
+    if version == 0x4F54544F {
+        let cff_matches = matching_tables(&cff_patterns, &font_tables);
+        if !cff_matches.is_empty() {
+            problems.push(fail_for_tables("unnecessary-cff-tables", &cff_matches));
         }
-    }
-
-    if !found_unnecessary_tables.is_empty() {
-        let message = format!(
-            "This font contains the following unnecessary tables:\n\n    {}",
-            found_unnecessary_tables.join("\n    ")
-        );
-        let mut status = Status::fail("unnecessary-tables", &message);
-        status.add_metadata(Metadata::FontProblem {
-            message: message.clone(),
-            context: Some(json!({ "unnecessary_tables": found_unnecessary_tables })),
-        });
-        problems.push(status);
+    } else {
+        let ttf_matches = matching_tables(&ttf_patterns, &font_tables);
+        if !ttf_matches.is_empty() {
+            problems.push(fail_for_tables("unnecessary-ttf-tables", &ttf_matches));
+        }
     }
 
     return_result(problems)
@@ -177,13 +164,13 @@ mod tests {
         HashMap::from([(
             "monotype/unnecessary_tables".to_string(),
             json!({
-                "unnecessary_table_tags": [
-                    "LINO", "SLST", "FFTM", "PfEd", "TeX ", "BDF ", "bdat", "bloc", "ADFH", "SPRK"
+                "unnecessary_tables": [
+                    "LINO", "SLST", "FFTM", "PfEd", "TeX ", "BDF ", "bdat", "bloc", "ADFH", "SPRK",
+                    "TSI", "MT", "ASC", "edt", "ABA"
                 ],
-                "unnecessary_table_tags_cff": ["gasp", "cvt ", "fpgm", "glyf", "loca", "prep"],
-                "unnecessary_table_tags_ttf": ["VORG"],
-                "unnecessary_table_tags_variable": ["kern"],
-                "unnecessary_table_prefixes": ["TSI", "MT", "ASC", "edt", "ABA"],
+                "unnecessary_cff_tables": ["gasp", "cvt ", "kern"],
+                "unnecessary_ttf_tables": ["VORG"],
+                "unnecessary_varfont_tables": ["kern"],
             }),
         )])
     }
@@ -197,17 +184,26 @@ mod tests {
             .collect()
     }
 
+    fn base_tag_list() -> Vec<&'static str> {
+        vec![
+            "LINO", "SLST", "FFTM", "PfEd", "TeX ", "BDF ", "bdat", "bloc", "ADFH", "SPRK",
+        ]
+    }
+
+    fn prefix_tag_list() -> Vec<[u8; 4]> {
+        tags_from_strs(&["MT01", "TSI0", "ASC0", "edt0", "ABA0"])
+    }
+
     #[test]
     fn test_invalid_tag_length_fails_config() {
         let testable = test_able("mada/Mada-Regular.ttf");
         let config = HashMap::from([(
             "monotype/unnecessary_tables".to_string(),
             json!({
-                "unnecessary_table_tags": ["TOOLONG"],
-                "unnecessary_table_tags_cff": [],
-                "unnecessary_table_tags_ttf": [],
-                "unnecessary_table_tags_variable": [],
-                "unnecessary_table_prefixes": [],
+                "unnecessary_tables": ["TOOLONG"],
+                "unnecessary_cff_tables": [],
+                "unnecessary_ttf_tables": [],
+                "unnecessary_varfont_tables": [],
             }),
         )]);
         let results =
@@ -225,11 +221,10 @@ mod tests {
         let config = HashMap::from([(
             "monotype/unnecessary_tables".to_string(),
             json!({
-                "unnecessary_table_tags": ["Täg "],
-                "unnecessary_table_tags_cff": [],
-                "unnecessary_table_tags_ttf": [],
-                "unnecessary_table_tags_variable": [],
-                "unnecessary_table_prefixes": [],
+                "unnecessary_tables": ["Täg "],
+                "unnecessary_cff_tables": [],
+                "unnecessary_ttf_tables": [],
+                "unnecessary_varfont_tables": [],
             }),
         )]);
         let results =
@@ -247,7 +242,7 @@ mod tests {
         let config = HashMap::from([(
             "monotype/unnecessary_tables".to_string(),
             json!({
-                "unnecessary_table_tags": ["LINO"],
+                "unnecessary_tables": ["LINO"],
             }),
         )]);
         let results =
@@ -260,16 +255,15 @@ mod tests {
     }
 
     #[test]
-    fn test_invalid_prefix_length_fails_config() {
+    fn test_empty_entry_fails_config() {
         let testable = test_able("mada/Mada-Regular.ttf");
         let config = HashMap::from([(
             "monotype/unnecessary_tables".to_string(),
             json!({
-                "unnecessary_table_tags": [],
-                "unnecessary_table_tags_cff": [],
-                "unnecessary_table_tags_ttf": [],
-                "unnecessary_table_tags_variable": [],
-                "unnecessary_table_prefixes": ["ABCD"],
+                "unnecessary_tables": [""],
+                "unnecessary_cff_tables": [],
+                "unnecessary_ttf_tables": [],
+                "unnecessary_varfont_tables": [],
             }),
         )]);
         let results =
@@ -326,19 +320,16 @@ mod tests {
     }
 
     #[test]
-    fn test_unnecessary_tables_ttf() {
+    fn test_unnecessary_tables_ttf_base_and_prefixes() {
         let mut testable = test_able("mada/Mada-Regular.ttf");
-        let mut unnecessary_table_tags = tags_from_strs(&[
-            "LINO", "SLST", "FFTM", "PfEd", "TeX ", "BDF ", "bdat", "bloc", "ADFH", "SPRK", "VORG",
-        ]);
-        let additional_tags = tags_from_strs(&["MT01", "TSI0", "ASC0", "edt0", "ABA0"]);
-        unnecessary_table_tags.extend(additional_tags);
+        let mut tags = tags_from_strs(&base_tag_list());
+        tags.extend(prefix_tag_list());
 
-        for optional in unnecessary_table_tags.iter() {
+        for optional in tags.iter() {
             remove_table(&mut testable, optional);
         }
 
-        for optional in unnecessary_table_tags.iter() {
+        for optional in tags.iter() {
             let mut test_font = testable.clone();
             add_table(&mut test_font, optional);
             let results = run_check_with_config(
@@ -357,6 +348,48 @@ mod tests {
     }
 
     #[test]
+    fn test_unnecessary_tables_ttf_outline_tables() {
+        let mut testable = test_able("mada/Mada-Regular.ttf");
+        let vorg = tags_from_strs(&["VORG"]);
+        for optional in &vorg {
+            remove_table(&mut testable, optional);
+        }
+        for optional in &vorg {
+            let mut test_font = testable.clone();
+            add_table(&mut test_font, optional);
+            let results = run_check_with_config(
+                unnecessary_tables,
+                TestableType::Single(&test_font),
+                default_unnecessary_tables_config(),
+            );
+            assert_results_contain(
+                &results,
+                StatusCode::Fail,
+                Some("unnecessary-ttf-tables".to_string()),
+            );
+            assert_messages_contain(&results, "VORG");
+        }
+    }
+
+    #[test]
+    fn test_unnecessary_tables_varfont_kern() {
+        let mut testable = test_able("varfont/inter/Inter[slnt,wght].ttf");
+        remove_table(&mut testable, b"kern");
+        add_table(&mut testable, b"kern");
+        let results = run_check_with_config(
+            unnecessary_tables,
+            TestableType::Single(&testable),
+            default_unnecessary_tables_config(),
+        );
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("unnecessary-varfont-tables".to_string()),
+        );
+        assert_messages_contain(&results, "kern");
+    }
+
+    #[test]
     fn test_custom_prefix_override() {
         let mut testable = test_able("mada/Mada-Regular.ttf");
         for tag in [b"MT01", b"TSI0", b"ASC0", b"edt0", b"ABA0"] {
@@ -368,11 +401,10 @@ mod tests {
         config.insert(
             "monotype/unnecessary_tables".to_string(),
             json!({
-                "unnecessary_table_tags": [],
-                "unnecessary_table_tags_cff": [],
-                "unnecessary_table_tags_ttf": [],
-                "unnecessary_table_tags_variable": [],
-                "unnecessary_table_prefixes": ["ZZZ"],
+                "unnecessary_tables": ["ZZZ"],
+                "unnecessary_cff_tables": [],
+                "unnecessary_ttf_tables": [],
+                "unnecessary_varfont_tables": [],
             }),
         );
 
@@ -389,16 +421,14 @@ mod tests {
     #[test]
     fn test_unnecessary_tables_cff() {
         let mut testable = test_able("source-sans-pro/OTF/SourceSansPro-Black.otf");
-        let unnecessary_table_tags = tags_from_strs(&[
-            "LINO", "SLST", "FFTM", "PfEd", "TeX ", "BDF ", "bdat", "bloc", "ADFH", "SPRK", "gasp",
-            "cvt ", "fpgm", "glyf", "loca", "prep",
-        ]);
+        let base_tags = tags_from_strs(&base_tag_list());
+        let cff_only = tags_from_strs(&["gasp", "cvt ", "kern"]);
 
-        for optional in unnecessary_table_tags.iter() {
+        for optional in base_tags.iter().chain(cff_only.iter()) {
             remove_table(&mut testable, optional);
         }
 
-        for optional in unnecessary_table_tags.iter() {
+        for optional in base_tags.iter() {
             let mut test_font = testable.clone();
             add_table(&mut test_font, optional);
             let results = run_check_with_config(
@@ -410,6 +440,23 @@ mod tests {
                 &results,
                 StatusCode::Fail,
                 Some("unnecessary-tables".to_string()),
+            );
+            let tag_str = std::str::from_utf8(optional.as_slice()).unwrap();
+            assert_messages_contain(&results, tag_str);
+        }
+
+        for optional in cff_only.iter() {
+            let mut test_font = testable.clone();
+            add_table(&mut test_font, optional);
+            let results = run_check_with_config(
+                unnecessary_tables,
+                TestableType::Single(&test_font),
+                default_unnecessary_tables_config(),
+            );
+            assert_results_contain(
+                &results,
+                StatusCode::Fail,
+                Some("unnecessary-cff-tables".to_string()),
             );
             let tag_str = std::str::from_utf8(optional.as_slice()).unwrap();
             assert_messages_contain(&results, tag_str);
