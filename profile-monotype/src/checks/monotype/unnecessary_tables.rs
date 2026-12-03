@@ -82,7 +82,7 @@ fn fail_for_tables(code: &str, tables: &[String]) -> Status {
         ```
         [\"monotype/unnecessary_tables\"]
         unnecessary_tables = [ \"LINO\", \"FFTM\", \"MT\", \"ASC\" ]
-        unnecessary_cff_tables = [ \"gasp\", \"cvt \" ]
+        unnecessary_cff_tables = [ \"gasp\", \"cvt \", \"kern\" ]
         unnecessary_ttf_tables = [ \"VORG\" ]
         unnecessary_varfont_tables = [ \"kern\" ]
         ```
@@ -168,7 +168,7 @@ mod tests {
                     "LINO", "SLST", "FFTM", "PfEd", "TeX ", "BDF ", "bdat", "bloc", "ADFH", "SPRK",
                     "TSI", "MT", "ASC", "edt", "ABA"
                 ],
-                "unnecessary_cff_tables": ["gasp", "cvt ", "fpgm", "glyf", "loca", "prep"],
+                "unnecessary_cff_tables": ["gasp", "cvt ", "kern"],
                 "unnecessary_ttf_tables": ["VORG"],
                 "unnecessary_varfont_tables": ["kern"],
             }),
@@ -422,7 +422,7 @@ mod tests {
     fn test_unnecessary_tables_cff() {
         let mut testable = test_able("source-sans-pro/OTF/SourceSansPro-Black.otf");
         let base_tags = tags_from_strs(&base_tag_list());
-        let cff_only = tags_from_strs(&["gasp", "cvt ", "fpgm", "glyf", "loca", "prep"]);
+        let cff_only = tags_from_strs(&["gasp", "cvt ", "kern"]);
 
         for optional in base_tags.iter().chain(cff_only.iter()) {
             remove_table(&mut testable, optional);

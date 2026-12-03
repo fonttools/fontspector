@@ -68,7 +68,7 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
                     ),
                     (
                         "unnecessary_cff_tables".to_string(),
-                        json!(["gasp", "cvt ", "fpgm", "glyf", "loca", "prep"]),
+                        json!(["gasp", "cvt ", "kern"]),
                     ),
                     (
                         "unnecessary_ttf_tables".to_string(),
