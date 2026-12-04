@@ -352,16 +352,16 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "babelfont"
-version = "0.2.6"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "900c1ae9768fce2f32fed19dd6e8d85f39cae41025d14d0ce902213da5d3598d"
+checksum = "db35437bf5401aec87d5dc2a98aee68225729215119164293f03ea8a9fcc5b5c"
 dependencies = [
  "chrono",
  "csv",
  "fea-rs-ast",
  "fontbe",
  "fontc",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "fontir",
  "glyphslib",
  "icu_properties",
@@ -369,7 +369,7 @@ dependencies = [
  "itertools 0.14.0",
  "kurbo",
  "log",
- "norad 0.17.0",
+ "norad",
  "num-traits",
  "ordered-float",
  "paste",
@@ -377,7 +377,7 @@ dependencies = [
  "roxmltree",
  "serde",
  "serde_json",
- "skrifa 0.46.2",
+ "skrifa 0.50.0",
  "smol_str",
  "sr-aef",
  "thiserror 2.0.21",
@@ -1169,7 +1169,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1215,7 +1215,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4d10f8ce806d43215c7a9dba16bc8625157046613a368219ab77a7ad6a80e40e"
 dependencies = [
  "ansi_term",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "indexmap 2.14.2",
  "log",
  "ordered-float",
@@ -1315,7 +1315,7 @@ checksum = "d6f7f9c26f16a658bbf4c844553398087c4093a8ae6ca685a402d4ea057de945"
 dependencies = [
  "chrono",
  "fea-rs",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "fontir",
  "icu_properties",
  "indexmap 2.14.2",
@@ -1341,7 +1341,7 @@ dependencies = [
  "clap",
  "crossbeam-channel",
  "fontbe",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "fontir",
  "fontra2fontir",
  "glyphs2fontir",
@@ -1358,21 +1358,6 @@ dependencies = [
  "ufo2fontir",
  "vergen-gitcl",
  "write-fonts 0.55.0",
-]
-
-[[package]]
-name = "fontdrasil"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f91acc7fba7639e042ba0b65ade604406921bff9b3304a722145ee707f4741e5"
-dependencies = [
- "kurbo",
- "log",
- "ordered-float",
- "serde",
- "smol_str",
- "thiserror 2.0.21",
- "write-fonts 0.52.0",
 ]
 
 [[package]]
@@ -1401,7 +1386,7 @@ checksum = "ff4b6c7a015132e84201180e3b6ad8daa826e18c165496b19117fced47f582d2"
 dependencies = [
  "bitflags",
  "chrono",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "indexmap 2.14.2",
  "kurbo",
  "log",
@@ -1423,7 +1408,7 @@ checksum = "87a9acfe91e10de12d4cd30c37c15e0bb87dda0202f4bc7dbe44d722d28bdc1c"
 dependencies = [
  "chrono",
  "fea-rs",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "fontir",
  "glyphs-reader",
  "icu_properties",
@@ -1486,7 +1471,7 @@ version = "1.10.1"
 dependencies = [
  "babelfont",
  "clap",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "fontspector-checkhelper",
  "glob-match",
  "indexmap 2.14.2",
@@ -1546,8 +1531,8 @@ name = "fontspector-profile-designspace"
 version = "1.0.3"
 dependencies = [
  "fontspector-checkapi",
- "norad 0.19.2",
- "quick-xml 0.42.0",
+ "norad",
+ "quick-xml",
  "serde_json",
 ]
 
@@ -1680,7 +1665,7 @@ name = "fontspector-profile-universal"
 version = "1.10.2"
 dependencies = [
  "babelfont",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "fontspector-checkapi",
  "fontspector-checkhelper",
  "freetype-rs",
@@ -1958,13 +1943,13 @@ checksum = "c0a0e4d8b9324e16c5c8cb48eaef281212ecd56d36920d695b681047968d44b4"
 dependencies = [
  "ascii_plist_derive",
  "chrono",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "icu_properties",
  "indexmap 2.14.2",
  "kurbo",
  "log",
  "ordered-float",
- "quick-xml 0.42.0",
+ "quick-xml",
  "serde",
  "smol_str",
  "thiserror 2.0.21",
@@ -1978,7 +1963,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "82b1459caa8cd83ba8862a9348ce2cc34303e24530980a1988da67bac28b3614"
 dependencies = [
  "chrono",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "fontir",
  "glyphs-reader",
  "indexmap 2.14.2",
@@ -2191,7 +2176,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68df315d2857b2d8d2898be54a85e1d001bbbe0dbb5f8ef847b48dd3a23c4527"
 dependencies = [
  "cfg-if",
- "nix 0.30.1",
+ "nix",
  "widestring",
  "windows",
 ]
@@ -2354,7 +2339,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.62.2",
+ "windows-core",
 ]
 
 [[package]]
@@ -2550,7 +2535,7 @@ version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bec850c87751b1246f4a68d3031117bedd62a05898fe4e91060719190e59a301"
 dependencies = [
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "itertools 0.13.0",
  "kurbo",
  "munkres",
@@ -3151,38 +3136,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nix"
-version = "0.32.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc"
-dependencies = [
- "bitflags",
- "cfg-if",
- "cfg_aliases",
- "libc",
-]
-
-[[package]]
-name = "norad"
-version = "0.17.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df868796aec99b7bbaa3f7a4267c10d9145ff871c5692cdb7d760ed1a5d56591"
-dependencies = [
- "base64 0.22.1",
- "close_already",
- "indexmap 2.14.2",
- "kurbo",
- "log",
- "plist",
- "quick-xml 0.38.4",
- "serde",
- "serde_derive",
- "serde_repr",
- "thiserror 2.0.21",
- "uuid",
-]
-
-[[package]]
 name = "norad"
 version = "0.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3191,9 +3144,10 @@ dependencies = [
  "base64 0.23.1",
  "close_already",
  "indexmap 2.14.2",
+ "kurbo",
  "log",
  "plist",
- "quick-xml 0.42.0",
+ "quick-xml",
  "serde",
  "serde_derive",
  "serde_ignored",
@@ -3211,7 +3165,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -3594,7 +3548,7 @@ checksum = "d86a77b7d9cdebd9643c180c158748db7d894b24a3935ed4b5843e698ae086eb"
 dependencies = [
  "base64 0.23.1",
  "indexmap 2.14.2",
- "quick-xml 0.42.0",
+ "quick-xml",
  "serde",
  "time",
 ]
@@ -3712,7 +3666,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be769465445e8c1474e9c5dac2018218498557af32d9ed057325ec9a41ae81bf"
 dependencies = [
  "heck",
- "itertools 0.14.0",
+ "itertools 0.10.5",
  "log",
  "multimap",
  "once_cell",
@@ -3732,7 +3686,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8a56d757972c98b346a9b766e3f02746cde6dd1cd1d1d563472929fdd74bec4d"
 dependencies = [
  "anyhow",
- "itertools 0.14.0",
+ "itertools 0.10.5",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -3932,16 +3886,6 @@ dependencies = [
 
 [[package]]
 name = "quick-xml"
-version = "0.38.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b66c2058c55a409d601666cffe35f04333cf1013010882cec174a7467cd4e21c"
-dependencies = [
- "memchr",
- "serde",
-]
-
-[[package]]
-name = "quick-xml"
 version = "0.42.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "41b1177fdf999d2321d3fb46ff47159d9c1fb9ad66a4879f8c50a0b504615e9b"
@@ -4038,7 +3982,6 @@ dependencies = [
  "bytemuck",
  "font-types",
  "once_cell",
- "serde",
 ]
 
 [[package]]
@@ -4231,7 +4174,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4830,14 +4773,14 @@ dependencies = [
 
 [[package]]
 name = "sr-aef"
-version = "0.1.2"
+version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6af013d5b72a6a2e9e4a091bfa9c6b89fea679dccd235d81b4156ac814ae8590"
+checksum = "9549db40df502fad39a0cd54d99cfcf4f29115721d7447ed367b0ea6abe31a2f"
 dependencies = [
  "fea-rs-ast",
- "fontdrasil 1.0.0",
+ "fontdrasil",
  "indexmap 2.14.2",
- "skrifa 0.46.2",
+ "skrifa 0.50.0",
  "smol_str",
 ]
 
@@ -5039,10 +4982,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5461,13 +5404,13 @@ checksum = "2b668f121bd4e36c04a328500433708b5c481323f40dd60ad63d2ada5ffa4f0d"
 dependencies = [
  "chrono",
  "fea-rs",
- "fontdrasil 2.0.0",
+ "fontdrasil",
  "fontir",
  "glyphs-reader",
  "indexmap 2.14.2",
  "kurbo",
  "log",
- "norad 0.19.2",
+ "norad",
  "ordered-float",
  "plist",
  "serde",
@@ -5903,7 +5846,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5919,7 +5862,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9babd3a767a4c1aef6900409f85f5d53ce2544ccdfaa86dad48c91782c6d6893"
 dependencies = [
  "windows-collections",
- "windows-core 0.61.2",
+ "windows-core",
  "windows-future",
  "windows-link 0.1.3",
  "windows-numerics",
@@ -5931,7 +5874,7 @@ version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3beeceb5e5cfd9eb1d76b381630e82c4241ccd0d27f1a39ed41b2760b255c5e8"
 dependencies = [
- "windows-core 0.61.2",
+ "windows-core",
 ]
 
 [[package]]
@@ -5948,25 +5891,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "windows-core"
-version = "0.62.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb"
-dependencies = [
- "windows-implement",
- "windows-interface",
- "windows-link 0.2.1",
- "windows-result 0.4.1",
- "windows-strings 0.5.1",
-]
-
-[[package]]
 name = "windows-future"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc6a41e98427b19fe4b73c550f060b59fa592d7d686537eebf9385621bfbad8e"
 dependencies = [
- "windows-core 0.61.2",
+ "windows-core",
  "windows-link 0.1.3",
  "windows-threading",
 ]
@@ -6011,7 +5941,7 @@ version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9150af68066c4c5c07ddc0ce30421554771e528bde427614c61038bc2c92c2b1"
 dependencies = [
- "windows-core 0.61.2",
+ "windows-core",
  "windows-link 0.1.3",
 ]
 
@@ -6185,7 +6115,6 @@ dependencies = [
  "kurbo",
  "log",
  "read-fonts 0.43.3",
- "serde",
 ]
 
 [[package]]
@@ -6368,7 +6297,7 @@ dependencies = [
  "indexmap 2.14.2",
  "libc",
  "memchr",
- "nix 0.32.0",
+ "nix",
  "typed-path",
  "windows-sys 0.61.2",
  "zeroize",
