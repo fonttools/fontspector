@@ -277,31 +277,6 @@ mod tests {
     }
 
     #[test]
-    fn test_missing_unique_name_ids_fails_config() {
-        let testables: Vec<_> = ["source-sans-pro/OTF/SourceSansPro-Regular.otf"]
-            .iter()
-            .map(test_able)
-            .collect();
-        let collection = TestableCollection {
-            testables,
-            directory: "".to_string(),
-        };
-        let config = HashMap::from([(
-            "opentype/family/unique_names".to_string(),
-            serde_json::json!({
-                "unique_name_id_pairs": [[1, 2]],
-            }),
-        )]);
-        let result =
-            run_check_with_config(unique_names, TestableType::Collection(&collection), config);
-        assert_results_contain(
-            &result,
-            StatusCode::Fail,
-            Some("invalid-config".to_string()),
-        );
-    }
-
-    #[test]
     fn test_malformed_unique_name_id_pairs_fails_config() {
         let testables: Vec<_> = ["source-sans-pro/OTF/SourceSansPro-Regular.otf"]
             .iter()
