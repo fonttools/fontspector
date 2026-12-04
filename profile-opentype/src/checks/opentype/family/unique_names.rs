@@ -4,12 +4,15 @@ use fontspector_checkapi::{prelude::*, FileTypeConvert};
 use serde_json::Value;
 use skrifa::{raw::types::NameId, MetadataProvider};
 
+const DEFAULT_IDS: &[u16] = &[3, 4, 6];
+const DEFAULT_PAIRS: &[(NameId, NameId)] = &[
+    (NameId::new(16), NameId::new(17)),
+    (NameId::new(21), NameId::new(22)),
+];
+
 fn parse_unique_name_ids(config: &Value, key: &str) -> Result<Vec<u16>, Status> {
     let Some(arr) = config.get(key).and_then(|v| v.as_array()) else {
-        return Err(Status::fail(
-            "invalid-config",
-            &format!("Missing or non-array config key '{key}' for opentype/family/unique_names."),
-        ));
+        return Ok(DEFAULT_IDS.to_vec());
     };
     let mut ids = Vec::with_capacity(arr.len());
     for entry in arr {
@@ -32,10 +35,7 @@ fn parse_unique_name_ids(config: &Value, key: &str) -> Result<Vec<u16>, Status> 
 
 fn parse_unique_name_id_pairs(config: &Value, key: &str) -> Result<Vec<(NameId, NameId)>, Status> {
     let Some(arr) = config.get(key).and_then(|v| v.as_array()) else {
-        return Err(Status::fail(
-            "invalid-config",
-            &format!("Missing or non-array config key '{key}' for opentype/family/unique_names."),
-        ));
+        return Ok(DEFAULT_PAIRS.to_vec());
     };
     let mut pairs = Vec::with_capacity(arr.len());
     for entry in arr {
@@ -274,31 +274,6 @@ mod tests {
                 "unique_name_id_pairs": [[1, 2], [16, 17], [21, 22]],
             }),
         )])
-    }
-
-    #[test]
-    fn test_missing_unique_name_ids_fails_config() {
-        let testables: Vec<_> = ["source-sans-pro/OTF/SourceSansPro-Regular.otf"]
-            .iter()
-            .map(test_able)
-            .collect();
-        let collection = TestableCollection {
-            testables,
-            directory: "".to_string(),
-        };
-        let config = HashMap::from([(
-            "opentype/family/unique_names".to_string(),
-            serde_json::json!({
-                "unique_name_id_pairs": [[1, 2]],
-            }),
-        )]);
-        let result =
-            run_check_with_config(unique_names, TestableType::Collection(&collection), config);
-        assert_results_contain(
-            &result,
-            StatusCode::Fail,
-            Some("invalid-config".to_string()),
-        );
     }
 
     #[test]
