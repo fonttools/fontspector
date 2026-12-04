@@ -29,8 +29,16 @@ jobs:
       - name: cargo login
         run: |-
           echo "${{ secrets.CRATES_IO_API_TOKEN }}" | cargo login
-      - name: Install smart release
-        run: cargo install cargo-smart-release --version 0.21.14
+      - name: Install release tools
+        run: |-
+          cargo install cargo-smart-release --version 0.21.14
+          cargo install cargo-edit --version 0.13.14
+      - name: Check and repair dependency versions
+        run: |-
+          python3 scripts/publishable.py --published --fix
+          if ! git diff --quiet; then
+            git commit -am "chore: Bump versions for republication"
+          fi
       - name: Run smart release
         run: |-
           CRATES=$(python3 scripts/publishable.py)

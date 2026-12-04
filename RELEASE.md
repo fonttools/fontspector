@@ -11,6 +11,13 @@ We're still working this out, but...
 * `python3 scripts/publishable.py --fix` uses `cargo upgrade` to tighten stale
   requirements to the local crate versions; dependencies with no version at all
   are given one directly in the manifest. Re-run without `--fix` to confirm.
+* `python3 scripts/publishable.py --published` also compares each crate with its
+  published version on crates.io. A workspace dependency change (such as
+  bumping `skrifa` in `[workspace.dependencies]`) rewrites the manifest every
+  inheriting crate would publish, but leaves their own directories untouched, so
+  `cargo smart-release` does not republish them. Those crates are reported, and
+  `--published --fix` gives each a patch bump so it is republished in the same
+  release. The release workflow runs this before creating the release.
 * Install `cargo-smart-release`
 * Release dependencies of fontspector with:
 
