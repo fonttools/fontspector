@@ -4,12 +4,15 @@ use fontspector_checkapi::{prelude::*, FileTypeConvert};
 use serde_json::Value;
 use skrifa::{raw::types::NameId, MetadataProvider};
 
+const DEFAULT_IDS: &[u16] = &[3, 4, 6];
+const DEFAULT_PAIRS: &[(NameId, NameId)] = &[
+    (NameId::new(16), NameId::new(17)),
+    (NameId::new(21), NameId::new(22)),
+];
+
 fn parse_unique_name_ids(config: &Value, key: &str) -> Result<Vec<u16>, Status> {
     let Some(arr) = config.get(key).and_then(|v| v.as_array()) else {
-        return Err(Status::fail(
-            "invalid-config",
-            &format!("Missing or non-array config key '{key}' for opentype/family/unique_names."),
-        ));
+        return Ok(DEFAULT_IDS.to_vec());
     };
     let mut ids = Vec::with_capacity(arr.len());
     for entry in arr {
@@ -32,10 +35,7 @@ fn parse_unique_name_ids(config: &Value, key: &str) -> Result<Vec<u16>, Status> 
 
 fn parse_unique_name_id_pairs(config: &Value, key: &str) -> Result<Vec<(NameId, NameId)>, Status> {
     let Some(arr) = config.get(key).and_then(|v| v.as_array()) else {
-        return Err(Status::fail(
-            "invalid-config",
-            &format!("Missing or non-array config key '{key}' for opentype/family/unique_names."),
-        ));
+        return Ok(DEFAULT_PAIRS.to_vec());
     };
     let mut pairs = Vec::with_capacity(arr.len());
     for entry in arr {
