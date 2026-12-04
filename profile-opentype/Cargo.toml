@@ -1,6 +1,6 @@
 [package]
 name = "fontspector-profile-opentype"
-version = "1.9.1"
+version = "1.9.2"
 edition = "2021"
 authors = [
     "Simon Cozens <simon@simon-cozens.org>",
@@ -14,7 +14,7 @@ license = "Apache-2.0"
 [dependencies]
 fontspector-checkapi = { path = "../fontspector-checkapi", features = [
     "kurbo",
-], version = "1.10.1" }
+], version = "1.10.2" }
 fontspector-checkhelper = { workspace = true }
 skrifa = { workspace = true }
 write-fonts = { workspace = true }

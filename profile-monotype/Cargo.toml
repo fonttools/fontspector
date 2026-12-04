@@ -1,6 +1,6 @@
 [package]
 name = "fontspector-profile-monotype"
-version = "1.1.0"
+version = "1.1.1"
 edition = "2021"
 authors = ["Olli Meier <hallo@olli-meier.de>"]
 description = "Fontspector checks for Monotype font specification compliance"
@@ -14,15 +14,15 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 fontspector-checkapi = { path = "../fontspector-checkapi", features = [
     "kurbo",
-], version = "1.10.1" }
+], version = "1.10.2" }
 skrifa = { workspace = true }
 write-fonts = { workspace = true }
 itertools = { workspace = true }
 serde_json = { workspace = true }
 regex = { workspace = true }
-profile-googlefonts = { path = "../profile-googlefonts", version = "1.10.3", package = "fontspector-profile-googlefonts" }
-profile-fontwerk = { path = "../profile-fontwerk", version = "1.3.6", package = "fontspector-profile-fontwerk" }
-profile-microsoft = { path = "../profile-microsoft", version = "^0.1.2", package = "fontspector-profile-microsoft" }
+profile-googlefonts = { path = "../profile-googlefonts", version = "1.10.4", package = "fontspector-profile-googlefonts" }
+profile-fontwerk = { path = "../profile-fontwerk", version = "1.3.7", package = "fontspector-profile-fontwerk" }
+profile-microsoft = { path = "../profile-microsoft", version = "^0.1.3", package = "fontspector-profile-microsoft" }
 
 [features]
 # The "check" feature enables dependencies only needed for checks, not fixes.

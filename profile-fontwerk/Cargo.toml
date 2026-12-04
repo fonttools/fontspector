@@ -1,6 +1,6 @@
 [package]
 name = "fontspector-profile-fontwerk"
-version = "1.3.6"
+version = "1.3.7"
 edition = "2021"
 authors = ["Olli Meier <hallo@olli-meier.de>"]
 description = "Fontspector checks for Fontwerk font specification compliance"
@@ -14,7 +14,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 fontspector-checkapi = { path = "../fontspector-checkapi", features = [
     "kurbo",
-], version = "1.10.1" }
+], version = "1.10.2" }
 skrifa = { workspace = true }
 write-fonts = { workspace = true }
 itertools = { workspace = true }
