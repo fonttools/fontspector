@@ -6,12 +6,17 @@ import re
 import subprocess
 import sys
 import tomllib
+import urllib.error
+import urllib.request
 
 
 DEPENDENCY_TABLES = re.compile(
     r"^(?:dependencies|dev-dependencies|build-dependencies|workspace\.dependencies"
     r"|target\..+\.(?:dependencies|dev-dependencies|build-dependencies))$"
 )
+
+CRATES_IO_API = "https://crates.io/api/v1/crates"
+USER_AGENT = "fontspector-release-check (https://github.com/fonttools/fontspector)"
 
 VERSION_RE = re.compile(
     r"^(?P<major>\d+)(?:\.(?P<minor>\d+))?(?:\.(?P<patch>\d+))?"
@@ -139,13 +144,147 @@ def load_metadata():
     return json.loads(result.stdout)
 
 
-def dependency_issues(metadata):
+def workspace_packages(metadata):
     root = Path(metadata["workspace_root"]).resolve()
-    packages = [
+    return [
         pkg
         for pkg in metadata["packages"]
         if Path(pkg["manifest_path"]).resolve().is_relative_to(root)
     ]
+
+
+def dependency_signature(dependencies):
+    """Consumer-visible dependencies, normalised for comparison."""
+    signature = set()
+    for dependency in dependencies:
+        kind = dependency.get("kind") or "normal"
+        if kind == "dev":
+            continue
+        signature.add(
+            (
+                dependency["name"],
+                dependency["req"],
+                kind,
+                bool(dependency.get("optional", False)),
+                bool(dependency.get("uses_default_features", True)),
+                tuple(sorted(dependency.get("features") or [])),
+                dependency.get("target"),
+            )
+        )
+    return signature
+
+
+def registry_dependencies(name, version):
+    """Dependency signature of a published crate, or None if unpublished."""
+    url = f"{CRATES_IO_API}/{name}/{version}/dependencies"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.load(response)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise RuntimeError(
+            f"could not query crates.io for {name} {version}: {error}"
+        ) from error
+    except urllib.error.URLError as error:
+        raise RuntimeError(
+            f"could not query crates.io for {name} {version}: {error}"
+        ) from error
+    return dependency_signature(
+        {
+            "name": dependency["crate_id"],
+            "req": dependency["req"],
+            "kind": dependency["kind"],
+            "optional": dependency["optional"],
+            "uses_default_features": dependency["default_features"],
+            "features": dependency["features"],
+            "target": dependency["target"],
+        }
+        for dependency in payload["dependencies"]
+    )
+
+
+def published_drift(metadata):
+    """Published crates whose dependency set no longer matches the manifest.
+
+    A workspace dependency change (for example a crate that all profiles
+    inherit) rewrites the manifest every crate would publish, without touching
+    the crate's own files. smart-release judges changes per crate directory, so
+    it will not republish those crates; the stale versions on crates.io then
+    pull old dependencies into the tarballs that are verified at publish time.
+    """
+    drift = []
+    for package in workspace_packages(metadata):
+        if package["publish"] == []:
+            continue
+        published = registry_dependencies(package["name"], package["version"])
+        if published is None:
+            continue
+        local = dependency_signature(package["dependencies"])
+        if local != published:
+            drift.append(
+                {
+                    "package": package["name"],
+                    "version": package["version"],
+                    "added": local - published,
+                    "removed": published - local,
+                }
+            )
+    return drift
+
+
+def describe_drift(entry):
+    added = {item[0]: item for item in entry["added"]}
+    removed = {item[0]: item for item in entry["removed"]}
+    changes = []
+    for name in sorted(set(added) | set(removed)):
+        before = removed.get(name)
+        after = added.get(name)
+        if before and after and before[1] != after[1]:
+            changes.append(f"{name} {before[1]} -> {after[1]}")
+        elif after:
+            changes.append(f"{name} {after[1]} added")
+        else:
+            changes.append(f"{name} {before[1]} removed")
+    return ", ".join(changes)
+
+
+def bump_published_versions(drift):
+    """Give each drifting crate a new version so it gets republished."""
+    for entry in drift:
+        print(
+            f"Bumping {entry['package']} {entry['version']} for republication",
+            file=sys.stderr,
+        )
+        result = subprocess.run(
+            ["cargo", "set-version", "--bump", "patch", "-p", entry["package"]],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            check=False,
+        )
+        print(result.stdout, end="", file=sys.stderr)
+        if result.returncode != 0:
+            raise RuntimeError(f"could not bump {entry['package']}")
+
+
+def repair(metadata):
+    """Fix dependency requirements and return refreshed metadata."""
+    root = Path(metadata["workspace_root"]).resolve()
+    issues = dependency_issues(metadata)
+    if issues:
+        upgrade_requirements(root, issues)
+        metadata = load_metadata()
+        issues = dependency_issues(metadata)
+        add_missing_versions(root, issues)
+        metadata = load_metadata()
+    return metadata
+
+
+def dependency_issues(metadata):
+    root = Path(metadata["workspace_root"]).resolve()
+    packages = workspace_packages(metadata)
     packages_by_path = {
         Path(pkg["manifest_path"]).resolve().parent: pkg for pkg in packages
     }
@@ -418,18 +557,46 @@ def main():
         action="store_true",
         help="use `cargo upgrade` to correct inconsistent version requirements",
     )
+    parser.add_argument(
+        "--published",
+        action="store_true",
+        help="also compare each crate with the dependency set published on "
+        "crates.io, which catches crates that must be republished",
+    )
     args = parser.parse_args()
 
     metadata = load_metadata()
+    if args.fix:
+        metadata = repair(metadata)
+
+    if args.published:
+        try:
+            drift = published_drift(metadata)
+            # Bumping one crate changes its dependants' requirements, so keep
+            # going until no crate needs republishing.
+            for _ in range(50):
+                if not drift or not args.fix:
+                    break
+                bump_published_versions(drift)
+                metadata = repair(load_metadata())
+                drift = published_drift(metadata)
+            else:
+                print("gave up waiting for versions to converge", file=sys.stderr)
+                return 1
+        except RuntimeError as error:
+            print(error, file=sys.stderr)
+            return 1
+        for entry in drift:
+            print(
+                f"{entry['package']} {entry['version']} is published with a "
+                f"different dependency set and must be republished: "
+                f"{describe_drift(entry)}",
+                file=sys.stderr,
+            )
+        if drift:
+            return 1
+
     issues = dependency_issues(metadata)
-    if issues and args.fix:
-        root = Path(metadata["workspace_root"]).resolve()
-        upgrade_requirements(root, issues)
-        metadata = load_metadata()
-        issues = dependency_issues(metadata)
-        add_missing_versions(root, issues)
-        metadata = load_metadata()
-        issues = dependency_issues(metadata)
     if issues:
         for issue in issues:
             if issue["kind"] == "stale":
