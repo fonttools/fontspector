@@ -5,10 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.9.2 (2026-11-30)
+## v1.9.3 (2026-12-04)
+
+### Chore
+
+ - <csr-id-2eeadab1ba4bc0c10143bc325ce95055466affe0/> Bump versions for republication
+
+### Bug Fixes
+
+ - <csr-id-f7c2e1c232a32095c721288b738592a6a9812992/> Use defaults if a config file is not present
+   * fix(opentype/family/unique_names): Use defaults if a config file is not present
+   
+   * fix(opentype/family/unique_names): Remove test for explicit config, now we use defaults
+   
+   * chore: Bump internal deps
 
 ### Other
 
+ - <csr-id-7696b158059c37d7f4b1f24df9813a1c45ae65f7/> Release fontspector-profile-googlefonts v1.10.3, fontspector-profile-opentype v1.9.1, fontspector-profile-universal v1.10.2, fontspector-hotfix v0.8.1, fontspector-profile-fontwerk v1.3.6, fontspector-profile-iso15008 v1.0.10, fontspector-profile-microsoft v0.1.2, fontspector-profile-monotype v1.1.0, fontspector-profile-silfonts v1.0.1, fontspector v1.9.2
  - <csr-id-b9d166025fd5d30f46b79a36875428cf2b3c267b/> Fix release infrastructure
    * chore: Update *everyone*'s latest Cargo.toml versions
    
@@ -18,9 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 1 commit contributed to the release.
- - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
- - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
+ - 4 commits contributed to the release over the course of 4 calendar days.
+ - 4 days passed between releases.
+ - 4 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 2 unique issues were worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058), [#1070](https://github.com/fonttools/fontspector/issues/1070)
 
 ### Commit Details
 
@@ -30,6 +45,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
  * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
     - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+ * **[#1070](https://github.com/fonttools/fontspector/issues/1070)**
+    - Use defaults if a config file is not present ([`f7c2e1c`](https://github.com/fonttools/fontspector/commit/f7c2e1c232a32095c721288b738592a6a9812992))
+ * **Uncategorized**
+    - Bump versions for republication ([`2eeadab`](https://github.com/fonttools/fontspector/commit/2eeadab1ba4bc0c10143bc325ce95055466affe0))
+    - Release fontspector-profile-googlefonts v1.10.3, fontspector-profile-opentype v1.9.1, fontspector-profile-universal v1.10.2, fontspector-hotfix v0.8.1, fontspector-profile-fontwerk v1.3.6, fontspector-profile-iso15008 v1.0.10, fontspector-profile-microsoft v0.1.2, fontspector-profile-monotype v1.1.0, fontspector-profile-silfonts v1.0.1, fontspector v1.9.2 ([`7696b15`](https://github.com/fonttools/fontspector/commit/7696b158059c37d7f4b1f24df9813a1c45ae65f7))
+</details>
+
+## v1.9.2 (2026-11-30)
+
+### Chore
+
+ - <csr-id-c0a50f23b3e61f2d49c330e825c35c43b98f0886/> Rework dependencies for new read-fonts API
+   * chore: Git deps be gone
+   
+   * chore: Update fontations deps
+   
+   * chore: Update opentype profile to new fontations API
+   
+   * chore: Adapt everything to new API
+   
+   * chore: Another easy unification
+   
+   * chore: fontc dep update fallout
+ - <csr-id-1614254ac809b94fc56987ae60f9ec0f728572fa/> Oops dependency
+
+### Other
+
+ - <csr-id-d75b852a0910c623fc00189992c8c56cd71e5958/> Release fontspector-profile-microsoft v0.1.1
+ - <csr-id-7a1046b41e005e0a13a7cae480227aa3851866e6/> Release fontspector v1.9.1
+ - <csr-id-bf42b32d349e33d9f91ad87b78ab41614d5c344e/> Release fontspector-profile-microsoft v0.1.0
+ - <csr-id-48e29ee72c0d32e4278e235056cbb24d8db9a207/> Various build improvements
+   * build: Remove old silfonts plugin binary
+   
+   * build: Monotype plugin requires Microsoft plugin so it must be published
+   
+   * feat: Expose Microsoft profile
+   
+   * chore: Oops dependency
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 6 commits contributed to the release over the course of 19 calendar days.
+ - 20 days passed between releases.
+ - 6 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 3 unique issues were worked on: [#1019](https://github.com/fonttools/fontspector/issues/1019), [#1023](https://github.com/fonttools/fontspector/issues/1023), [#1036](https://github.com/fonttools/fontspector/issues/1036)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1019](https://github.com/fonttools/fontspector/issues/1019)**
+    - Various build improvements ([`48e29ee`](https://github.com/fonttools/fontspector/commit/48e29ee72c0d32e4278e235056cbb24d8db9a207))
+ * **[#1023](https://github.com/fonttools/fontspector/issues/1023)**
+    - Oops dependency ([`1614254`](https://github.com/fonttools/fontspector/commit/1614254ac809b94fc56987ae60f9ec0f728572fa))
+ * **[#1036](https://github.com/fonttools/fontspector/issues/1036)**
+    - Rework dependencies for new read-fonts API ([`c0a50f2`](https://github.com/fonttools/fontspector/commit/c0a50f23b3e61f2d49c330e825c35c43b98f0886))
+ * **Uncategorized**
+    - Release fontspector-profile-microsoft v0.1.1 ([`d75b852`](https://github.com/fonttools/fontspector/commit/d75b852a0910c623fc00189992c8c56cd71e5958))
+    - Release fontspector v1.9.1 ([`7a1046b`](https://github.com/fonttools/fontspector/commit/7a1046b41e005e0a13a7cae480227aa3851866e6))
+    - Release fontspector-profile-microsoft v0.1.0 ([`bf42b32`](https://github.com/fonttools/fontspector/commit/bf42b32d349e33d9f91ad87b78ab41614d5c344e))
 </details>
 
 ## v1.9.1 (2026-11-10)

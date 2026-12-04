@@ -5,6 +5,70 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.1 (2026-12-04)
+
+### Chore
+
+ - <csr-id-2eeadab1ba4bc0c10143bc325ce95055466affe0/> Bump versions for republication
+
+### Bug Fixes
+
+ - <csr-id-f7c2e1c232a32095c721288b738592a6a9812992/> Use defaults if a config file is not present
+   * fix(opentype/family/unique_names): Use defaults if a config file is not present
+   
+   * fix(opentype/family/unique_names): Remove test for explicit config, now we use defaults
+   
+   * chore: Bump internal deps
+ - <csr-id-917f3960c443d8980e95cc238a9bad189c8c54d1/> unnecessary_tables status codes and unified config
+   * fix(monotype/unnecessary_tables): split status codes and unified config (#44)
+ - <csr-id-86d284da17a5940db330c88ccbce60ade4a83e47/> apply reserved keyword rules for name IDs 1 and 2
+ - <csr-id-25b7e186c85153a23626896038ff5cfbdb353e97/> rename STAT check to elided_fallback_name
+   Drop redundant table_ prefix now that the check lives under STAT/.
+   Check ID becomes monotype/STAT/elided_fallback_name.
+   
+   Closes Monotype/fontspector#46
+
+### Refactor
+
+ - <csr-id-e1a1e21729f5fb7fc0363e7ee2be87ada81e7a84/> align check folders and IDs with profile-opentype
+   Group Monotype checks under table-oriented submodules (cmap, name, STAT, OS2)
+   so check IDs mirror module paths. Flat sfnt roster checks stay at monotype root.
+   
+   Closes Monotype/fontspector#45
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 6 commits contributed to the release over the course of 2 calendar days.
+ - 4 days passed between releases.
+ - 6 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 7 unique issues were worked on: [#1066](https://github.com/fonttools/fontspector/issues/1066), [#1067](https://github.com/fonttools/fontspector/issues/1067), [#1068](https://github.com/fonttools/fontspector/issues/1068), [#1069](https://github.com/fonttools/fontspector/issues/1069), [#1070](https://github.com/fonttools/fontspector/issues/1070), [#44](https://github.com/fonttools/fontspector/issues/44), [#47](https://github.com/fonttools/fontspector/issues/47)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1066](https://github.com/fonttools/fontspector/issues/1066)**
+    - Align check folders and IDs with profile-opentype ([`e1a1e21`](https://github.com/fonttools/fontspector/commit/e1a1e21729f5fb7fc0363e7ee2be87ada81e7a84))
+ * **[#1067](https://github.com/fonttools/fontspector/issues/1067)**
+    - Rename STAT check to elided_fallback_name ([`25b7e18`](https://github.com/fonttools/fontspector/commit/25b7e186c85153a23626896038ff5cfbdb353e97))
+ * **[#1068](https://github.com/fonttools/fontspector/issues/1068)**
+    - Apply reserved keyword rules for name IDs 1 and 2 ([`86d284d`](https://github.com/fonttools/fontspector/commit/86d284da17a5940db330c88ccbce60ade4a83e47))
+ * **[#1069](https://github.com/fonttools/fontspector/issues/1069)**
+    - Unnecessary_tables status codes and unified config ([`917f396`](https://github.com/fonttools/fontspector/commit/917f3960c443d8980e95cc238a9bad189c8c54d1))
+ * **[#1070](https://github.com/fonttools/fontspector/issues/1070)**
+    - Use defaults if a config file is not present ([`f7c2e1c`](https://github.com/fonttools/fontspector/commit/f7c2e1c232a32095c721288b738592a6a9812992))
+ * **[#44](https://github.com/fonttools/fontspector/issues/44)**
+    - Unnecessary_tables status codes and unified config ([`917f396`](https://github.com/fonttools/fontspector/commit/917f3960c443d8980e95cc238a9bad189c8c54d1))
+ * **[#47](https://github.com/fonttools/fontspector/issues/47)**
+    - Apply reserved keyword rules for name IDs 1 and 2 ([`86d284d`](https://github.com/fonttools/fontspector/commit/86d284da17a5940db330c88ccbce60ade4a83e47))
+ * **Uncategorized**
+    - Bump versions for republication ([`2eeadab`](https://github.com/fonttools/fontspector/commit/2eeadab1ba4bc0c10143bc325ce95055466affe0))
+</details>
+
 ## 1.1.0 (2026-11-30)
 
 ### Test
@@ -43,6 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
  - <csr-id-cdc0cbf26c2842f6686f95aa466941b6c9a71c26/> Release fontspector-profile-monotype v1.1.0
  - <csr-id-0ad68fae2f8d29f2d106ba7ed6e77173f690d7f5/> Release fontspector-profile-monotype v1.1.0
  - <csr-id-69e30ff7dab640c64c3708df6550dd4460d948a5/> Release fontspector-profile-microsoft v0.1.0, fontspector-profile-monotype v1.1.0
+ - <csr-id-7696b158059c37d7f4b1f24df9813a1c45ae65f7/> Release fontspector-profile-googlefonts v1.10.3, fontspector-profile-opentype v1.9.1, fontspector-profile-universal v1.10.2, fontspector-hotfix v0.8.1, fontspector-profile-fontwerk v1.3.6, fontspector-profile-iso15008 v1.0.10, fontspector-profile-microsoft v0.1.2, fontspector-profile-monotype v1.1.0, fontspector-profile-silfonts v1.0.1, fontspector v1.9.2
 
 ### Chore
 
@@ -229,9 +294,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 24 commits contributed to the release over the course of 41 calendar days.
+ - 25 commits contributed to the release over the course of 41 calendar days.
  - 73 days passed between releases.
- - 24 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 25 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 27 unique issues were worked on: [#1000](https://github.com/fonttools/fontspector/issues/1000), [#1029](https://github.com/fonttools/fontspector/issues/1029), [#1031](https://github.com/fonttools/fontspector/issues/1031), [#1034](https://github.com/fonttools/fontspector/issues/1034), [#1035](https://github.com/fonttools/fontspector/issues/1035), [#1038](https://github.com/fonttools/fontspector/issues/1038), [#1040](https://github.com/fonttools/fontspector/issues/1040), [#1041](https://github.com/fonttools/fontspector/issues/1041), [#1042](https://github.com/fonttools/fontspector/issues/1042), [#1044](https://github.com/fonttools/fontspector/issues/1044), [#1058](https://github.com/fonttools/fontspector/issues/1058), [#27](https://github.com/fonttools/fontspector/issues/27), [#34](https://github.com/fonttools/fontspector/issues/34), [#36](https://github.com/fonttools/fontspector/issues/36), [#37](https://github.com/fonttools/fontspector/issues/37), [#39](https://github.com/fonttools/fontspector/issues/39), [#41](https://github.com/fonttools/fontspector/issues/41), [#904](https://github.com/fonttools/fontspector/issues/904), [#921](https://github.com/fonttools/fontspector/issues/921), [#923](https://github.com/fonttools/fontspector/issues/923), [#934](https://github.com/fonttools/fontspector/issues/934), [#948](https://github.com/fonttools/fontspector/issues/948), [#951](https://github.com/fonttools/fontspector/issues/951), [#961](https://github.com/fonttools/fontspector/issues/961), [#962](https://github.com/fonttools/fontspector/issues/962), [#975](https://github.com/fonttools/fontspector/issues/975), [#986](https://github.com/fonttools/fontspector/issues/986)
 
 ### Thanks Clippy
@@ -301,6 +366,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
  * **[#986](https://github.com/fonttools/fontspector/issues/986)**
     - Check if all fvar axes are present in STAT ([`643f0ac`](https://github.com/fonttools/fontspector/commit/643f0ac04d2cd63f0078963d87b84b46723946a7))
  * **Uncategorized**
+    - Release fontspector-profile-googlefonts v1.10.3, fontspector-profile-opentype v1.9.1, fontspector-profile-universal v1.10.2, fontspector-hotfix v0.8.1, fontspector-profile-fontwerk v1.3.6, fontspector-profile-iso15008 v1.0.10, fontspector-profile-microsoft v0.1.2, fontspector-profile-monotype v1.1.0, fontspector-profile-silfonts v1.0.1, fontspector v1.9.2 ([`7696b15`](https://github.com/fonttools/fontspector/commit/7696b158059c37d7f4b1f24df9813a1c45ae65f7))
     - Release fontspector-profile-monotype v1.1.0 ([`cdc0cbf`](https://github.com/fonttools/fontspector/commit/cdc0cbf26c2842f6686f95aa466941b6c9a71c26))
     - Release fontspector-profile-monotype v1.1.0 ([`0ad68fa`](https://github.com/fonttools/fontspector/commit/0ad68fae2f8d29f2d106ba7ed6e77173f690d7f5))
     - Release fontspector-profile-microsoft v0.1.0, fontspector-profile-monotype v1.1.0 ([`69e30ff`](https://github.com/fonttools/fontspector/commit/69e30ff7dab640c64c3708df6550dd4460d948a5))

@@ -5,7 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.10.2 (2026-12-04)
+
+### Chore
+
+ - <csr-id-2eeadab1ba4bc0c10143bc325ce95055466affe0/> Bump versions for republication
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 1 commit contributed to the release.
+ - 4 days passed between releases.
+ - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 0 issues like '(#ID)' were seen in commit messages
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **Uncategorized**
+    - Bump versions for republication ([`2eeadab`](https://github.com/fonttools/fontspector/commit/2eeadab1ba4bc0c10143bc325ce95055466affe0))
+</details>
+
 ## v1.10.1 (2026-11-30)
+
+### Other
+
+ - <csr-id-80f866b89edfcdefd79aef795f1fb3d3262578f9/> Release fontspector-checkapi v1.10.1
 
 ### Chore
 
@@ -42,9 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <csr-read-only-do-not-edit/>
 
- - 5 commits contributed to the release over the course of 13 calendar days.
+ - 6 commits contributed to the release over the course of 13 calendar days.
  - 20 days passed between releases.
- - 5 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 6 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 5 unique issues were worked on: [#1021](https://github.com/fonttools/fontspector/issues/1021), [#1031](https://github.com/fonttools/fontspector/issues/1031), [#1032](https://github.com/fonttools/fontspector/issues/1032), [#1036](https://github.com/fonttools/fontspector/issues/1036), [#1052](https://github.com/fonttools/fontspector/issues/1052)
 
 ### Thanks Clippy
@@ -69,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Rework dependencies for new read-fonts API ([`c0a50f2`](https://github.com/fonttools/fontspector/commit/c0a50f23b3e61f2d49c330e825c35c43b98f0886))
  * **[#1052](https://github.com/fonttools/fontspector/issues/1052)**
     - Port remaining tests to Rust ([`41384ac`](https://github.com/fonttools/fontspector/commit/41384ac69e6645bf485fe3bc17fda78b543d97b3))
+ * **Uncategorized**
+    - Release fontspector-checkapi v1.10.1 ([`80f866b`](https://github.com/fonttools/fontspector/commit/80f866b89edfcdefd79aef795f1fb3d3262578f9))
 </details>
 
 ## v1.10.0 (2026-11-10)

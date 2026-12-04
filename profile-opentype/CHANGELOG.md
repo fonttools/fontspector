@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.9.2 (2026-12-04)
+
+### Chore
+
+ - <csr-id-2eeadab1ba4bc0c10143bc325ce95055466affe0/> Bump versions for republication
+
+### Bug Fixes
+
+ - <csr-id-f7c2e1c232a32095c721288b738592a6a9812992/> Use defaults if a config file is not present
+   * fix(opentype/family/unique_names): Use defaults if a config file is not present
+   
+   * fix(opentype/family/unique_names): Remove test for explicit config, now we use defaults
+   
+   * chore: Bump internal deps
+
+### Commit Statistics
+
+<csr-read-only-do-not-edit/>
+
+ - 2 commits contributed to the release.
+ - 4 days passed between releases.
+ - 2 commits were understood as [conventional](https://www.conventionalcommits.org).
+ - 1 unique issue was worked on: [#1070](https://github.com/fonttools/fontspector/issues/1070)
+
+### Commit Details
+
+<csr-read-only-do-not-edit/>
+
+<details><summary>view details</summary>
+
+ * **[#1070](https://github.com/fonttools/fontspector/issues/1070)**
+    - Use defaults if a config file is not present ([`f7c2e1c`](https://github.com/fonttools/fontspector/commit/f7c2e1c232a32095c721288b738592a6a9812992))
+ * **Uncategorized**
+    - Bump versions for republication ([`2eeadab`](https://github.com/fonttools/fontspector/commit/2eeadab1ba4bc0c10143bc325ce95055466affe0))
+</details>
+
 ## v1.9.1 (2026-11-30)
 
 ### Other
@@ -13,13 +49,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    * chore: Update *everyone*'s latest Cargo.toml versions
    
    * ci: Fix release infrastructure
+ - <csr-id-7696b158059c37d7f4b1f24df9813a1c45ae65f7/> Release fontspector-profile-googlefonts v1.10.3, fontspector-profile-opentype v1.9.1, fontspector-profile-universal v1.10.2, fontspector-hotfix v0.8.1, fontspector-profile-fontwerk v1.3.6, fontspector-profile-iso15008 v1.0.10, fontspector-profile-microsoft v0.1.2, fontspector-profile-monotype v1.1.0, fontspector-profile-silfonts v1.0.1, fontspector v1.9.2
 
 ### Commit Statistics
 
 <csr-read-only-do-not-edit/>
 
- - 1 commit contributed to the release.
- - 1 commit was understood as [conventional](https://www.conventionalcommits.org).
+ - 2 commits contributed to the release.
+ - 2 commits were understood as [conventional](https://www.conventionalcommits.org).
  - 1 unique issue was worked on: [#1058](https://github.com/fonttools/fontspector/issues/1058)
 
 ### Commit Details
@@ -30,6 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
  * **[#1058](https://github.com/fonttools/fontspector/issues/1058)**
     - Fix release infrastructure ([`b9d1660`](https://github.com/fonttools/fontspector/commit/b9d166025fd5d30f46b79a36875428cf2b3c267b))
+ * **Uncategorized**
+    - Release fontspector-profile-googlefonts v1.10.3, fontspector-profile-opentype v1.9.1, fontspector-profile-universal v1.10.2, fontspector-hotfix v0.8.1, fontspector-profile-fontwerk v1.3.6, fontspector-profile-iso15008 v1.0.10, fontspector-profile-microsoft v0.1.2, fontspector-profile-monotype v1.1.0, fontspector-profile-silfonts v1.0.1, fontspector v1.9.2 ([`7696b15`](https://github.com/fonttools/fontspector/commit/7696b158059c37d7f4b1f24df9813a1c45ae65f7))
 </details>
 
 ## v1.9.0 (2026-11-30)
