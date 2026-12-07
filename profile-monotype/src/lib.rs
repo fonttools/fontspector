@@ -28,6 +28,8 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(ms_checks::microsoft::STAT_table_eliding_bit)
             .add_and_register_check(ms_checks::microsoft::fvar_STAT_axis_ranges)
             .add_and_register_check(ms_checks::microsoft::vertical_metrics)
+            .add_and_register_check(gf_checks::googlefonts::gasp)
+            .add_and_register_check(gf_checks::googlefonts::name::line_breaks)
             .include_profile("opentype")
             .with_configuration_defaults(
                 "opentype/family/unique_names",
@@ -56,6 +58,8 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::axis_value_names)
             .add_and_register_check(checks::monotype::wrong_table_tags)
             .add_and_register_check(checks::monotype::unnecessary_tables)
+            .add_and_register_check(checks::monotype::DSIG)
+            .add_and_register_check(checks::monotype::gasp)
             .add_and_register_check(checks::monotype::fsselection_subfamily)
             .with_configuration_defaults(
                 "monotype/unnecessary_tables",
@@ -89,6 +93,8 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::elided_fallback_name)
             .include_profile("universal")
             .exclude_check("soft_hyphen")
+            .exclude_check("dsig")
+            .exclude_check("os2_metrics_match_hhea")
             .with_overrides(
                 "no_mac_entries",
                 vec![Override::new(
