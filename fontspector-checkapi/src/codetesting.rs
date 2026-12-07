@@ -207,7 +207,12 @@ pub fn set_name_entry(
     let mut new_records: Vec<NameRecord> = name
         .name_record()
         .iter()
-        .filter(|record| record.name_id() != nameid)
+        .filter(|record| {
+            !(record.name_id() == nameid
+                && record.platform_id() == platform
+                && record.encoding_id() == encoding
+                && record.language_id() == language)
+        })
         .map(|r| {
             #[allow(clippy::unwrap_used)]
             NameRecord::new(
