@@ -3,7 +3,7 @@ mod checks;
 use serde_json::json;
 use std::collections::HashMap;
 
-use fontspector_checkapi::{FontspectorError, ProfileBuilder, Registry};
+use fontspector_checkapi::{FontspectorError, Override, ProfileBuilder, Registry, StatusCode};
 use profile_fontwerk::checks as fw_checks;
 use profile_googlefonts::checks as gf_checks;
 use profile_microsoft::checks as ms_checks;
@@ -48,6 +48,7 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
                 ]),
             )
             .add_and_register_check(checks::monotype::style_in_family_name)
+            .add_and_register_check(checks::monotype::mac_windows_match)
             .add_and_register_check(checks::monotype::recordings_and_subtables)
             .add_and_register_check(checks::monotype::bmp_has_cmap_format4_subtable)
             .add_and_register_check(checks::monotype::required_codepoints)
@@ -88,6 +89,14 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::elided_fallback_name)
             .include_profile("universal")
             .exclude_check("soft_hyphen")
+            .with_overrides(
+                "no_mac_entries",
+                vec![Override::new(
+                    "mac-names",
+                    StatusCode::Warn,
+                    "For Monotype, Mac name records are discouraged but not rejected; their values are validated by monotype/name/mac_windows_match.",
+                )],
+            )
             .with_configuration_defaults(
                 "universal/required_name_ids",
                 HashMap::from([
