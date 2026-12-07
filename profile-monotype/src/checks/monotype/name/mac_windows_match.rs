@@ -164,10 +164,59 @@ fn mac_windows_match(t: &Testable, _context: &Context) -> CheckFnResult {
 mod tests {
     use super::mac_windows_match;
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, run_check, set_name_entry, test_able},
-        StatusCode,
+        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
+        FileTypeConvert, StatusCode, Testable, TTF,
     };
-    use skrifa::raw::types::NameId;
+    use skrifa::raw::{types::NameId, TableProvider};
+    use write_fonts::{
+        tables::name::{Name, NameRecord},
+        FontBuilder,
+    };
+
+    /// Like checkapi `set_name_entry`, but only replaces one platform/encoding/language/nameID
+    /// tuple so Mac and Windows records for the same name ID can coexist in tests.
+    fn set_name_entry_platform(
+        font: &mut Testable,
+        platform: u16,
+        encoding: u16,
+        language: u16,
+        nameid: NameId,
+        new_string: String,
+    ) {
+        let f = TTF.from_testable(font).unwrap();
+        let name = f.font().name().unwrap();
+        let new_record = NameRecord::new(platform, encoding, language, nameid, new_string.into());
+        let mut new_records: Vec<NameRecord> = name
+            .name_record()
+            .iter()
+            .filter(|record| {
+                !(record.name_id() == nameid
+                    && record.platform_id() == platform
+                    && record.encoding_id() == encoding
+                    && record.language_id() == language)
+            })
+            .map(|r| {
+                NameRecord::new(
+                    r.platform_id(),
+                    r.encoding_id(),
+                    r.language_id(),
+                    r.name_id(),
+                    r.string(name.string_data())
+                        .unwrap()
+                        .chars()
+                        .collect::<String>()
+                        .into(),
+                )
+            })
+            .collect();
+        new_records.push(new_record);
+        new_records.sort_by_key(|r| (r.platform_id, r.encoding_id, r.language_id, r.name_id));
+        font.contents = FontBuilder::new()
+            .add_table(&Name::new(new_records))
+            .unwrap()
+            .copy_missing_tables(f.font())
+            .build();
+    }
 
     #[test]
     fn test_skip_when_no_mac_records() {
@@ -183,7 +232,7 @@ mod tests {
     #[test]
     fn test_mac_windows_values_match() {
         let mut testable = test_able("mada/Mada-Regular.ttf");
-        set_name_entry(
+        set_name_entry_platform(
             &mut testable,
             1,
             0,
@@ -191,7 +240,7 @@ mod tests {
             NameId::FAMILY_NAME,
             "Match Family".to_string(),
         );
-        set_name_entry(
+        set_name_entry_platform(
             &mut testable,
             3,
             1,
@@ -206,7 +255,7 @@ mod tests {
     #[test]
     fn test_mac_windows_values_mismatch() {
         let mut testable = test_able("mada/Mada-Regular.ttf");
-        set_name_entry(
+        set_name_entry_platform(
             &mut testable,
             1,
             0,
@@ -214,7 +263,7 @@ mod tests {
             NameId::FAMILY_NAME,
             "Mac Only".to_string(),
         );
-        set_name_entry(
+        set_name_entry_platform(
             &mut testable,
             3,
             1,
