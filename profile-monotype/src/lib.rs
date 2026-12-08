@@ -104,7 +104,8 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
                     ("ALLOWED_SPECIAL_CHARS".to_string(), json!([".", "_", "-"]))
                 ]),
             )
-            .add_section("Selected Name Table Checks") 
+            .add_section("Selected Name Table Checks")
+            .add_and_register_check(checks::monotype::copyright_year)
             .add_and_register_check(fw_checks::fontwerk::name_entries)
             .add_and_register_check(fw_checks::fontwerk::name_consistency)
             .with_configuration_defaults(

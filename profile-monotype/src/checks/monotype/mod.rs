@@ -10,7 +10,7 @@ mod vertical_metrics_sane;
 mod wrong_table_tags;
 
 pub use cmap::{bmp_has_cmap_format4_subtable, recordings_and_subtables};
-pub use name::style_in_family_name;
+pub use name::{copyright_year, style_in_family_name};
 pub use unnecessary_tables::unnecessary_tables;
 pub use vertical_metrics_sane::vertical_metrics_sane;
 pub use wrong_table_tags::wrong_table_tags;
