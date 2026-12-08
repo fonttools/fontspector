@@ -7,12 +7,7 @@ use fontspector_checkapi::{
     get_name_entry_string, get_name_platform_tuples, prelude::*, skip,
     supported_name_entry_encoding, testfont, FileTypeConvert, PlatformSelector,
 };
-use regex::Regex;
 use skrifa::raw::types::NameId;
-use std::sync::LazyLock;
-
-static MONOTYPE_VERSION_PREFIX: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)^Version\s+\d+\.\d{2}$").expect("version prefix regex"));
 
 #[check(
     id = "monotype/name/version_format",
@@ -43,7 +38,7 @@ fn version_format(t: &Testable, _context: &Context) -> CheckFnResult {
         else {
             continue;
         };
-        if MONOTYPE_VERSION_PREFIX.is_match(value.trim()) {
+        if matches_monotype_version_prefix(&value) {
             continue;
         }
         problems.push(Status::fail(
@@ -57,6 +52,58 @@ fn version_format(t: &Testable, _context: &Context) -> CheckFnResult {
     } else {
         return_result(problems)
     }
+}
+
+fn matches_monotype_version_prefix(value: &str) -> bool {
+    let bytes = value.trim().as_bytes();
+    const PREFIX: &[u8] = b"Version";
+    if bytes.len() < PREFIX.len() + 4 {
+        return false;
+    }
+    for (index, expected) in PREFIX.iter().enumerate() {
+        let Some(actual) = bytes.get(index) else {
+            return false;
+        };
+        if !actual.eq_ignore_ascii_case(expected) {
+            return false;
+        }
+    }
+    let mut index = PREFIX.len();
+    let Some(first_ws) = bytes.get(index) else {
+        return false;
+    };
+    if !first_ws.is_ascii_whitespace() {
+        return false;
+    }
+    index += 1;
+    while bytes
+        .get(index)
+        .is_some_and(|byte| byte.is_ascii_whitespace())
+    {
+        index += 1;
+    }
+    let major_start = index;
+    while bytes.get(index).is_some_and(|byte| byte.is_ascii_digit()) {
+        index += 1;
+    }
+    if index == major_start {
+        return false;
+    }
+    if bytes.get(index) != Some(&b'.') {
+        return false;
+    }
+    index += 1;
+    let Some(minor_tens) = bytes.get(index) else {
+        return false;
+    };
+    let Some(minor_ones) = bytes.get(index + 1) else {
+        return false;
+    };
+    if !minor_tens.is_ascii_digit() || !minor_ones.is_ascii_digit() {
+        return false;
+    }
+    index += 2;
+    index == bytes.len()
 }
 
 #[cfg(test)]

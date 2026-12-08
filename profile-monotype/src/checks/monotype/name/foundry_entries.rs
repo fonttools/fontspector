@@ -22,13 +22,16 @@ fn foundry_entries(t: &Testable, context: &Context) -> CheckFnResult {
     skip!(!font.has_table(b"name"), "no-name", "No name table.");
 
     let config = context.local_config(CHECK_ID);
-    let rules = config.get("rules");
-    skip!(
-        rules.is_none() || !rules.is_some_and(|r| r.as_array().is_some_and(|a| !a.is_empty())),
-        "no-context",
-        "No rules configuration found for monotype/name/foundry_entries."
-    );
-    let rules = rules.unwrap().as_array().unwrap();
+    let Some(rules) = config
+        .get("rules")
+        .and_then(|value| value.as_array())
+        .filter(|array| !array.is_empty())
+    else {
+        return Ok(Status::just_one_skip(
+            "no-context",
+            "No rules configuration found for monotype/name/foundry_entries.",
+        ));
+    };
 
     if rules
         .iter()
@@ -156,12 +159,11 @@ fn diagnose_no_matching_rule(
         return first_rule_mismatch(font, &serde_json::Value::Object(rule_map.clone()));
     }
 
-    if !manufacturers.is_empty() {
+    if let Some(manufacturer) = manufacturers.first() {
         return (
             "unknown-manufacturer",
             format!(
-                "Manufacturer '{}' is not recognized in Manufacturing Settings rules.",
-                manufacturers[0]
+                "Manufacturer '{manufacturer}' is not recognized in Manufacturing Settings rules."
             ),
         );
     }

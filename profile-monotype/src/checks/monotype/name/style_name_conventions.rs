@@ -196,6 +196,13 @@ fn list_contains_ignore_ascii_case(haystack: &str, list: &[&str]) -> bool {
         .any(|item| upper.contains(&item.to_ascii_uppercase()))
 }
 
+fn keyword_substring_in_style_name<'a>(style_name: &'a str, keyword: &str) -> Option<&'a str> {
+    let upper = style_name.to_ascii_uppercase();
+    let keyword_upper = keyword.to_ascii_uppercase();
+    let start = upper.find(&keyword_upper)?;
+    style_name.get(start..start + keyword.len())
+}
+
 fn check_camelcase(nid: u16, text: &str, problems: &mut Vec<Status>) {
     for keyword in WEIGHT_WIDTH_NAMES_ALL {
         if !list_contains_ignore_ascii_case(text, std::slice::from_ref(keyword)) {
@@ -215,9 +222,9 @@ fn check_camelcase(nid: u16, text: &str, problems: &mut Vec<Status>) {
             if style_name.eq_ignore_ascii_case(keyword) {
                 continue;
             }
-            let upper = style_name.to_ascii_uppercase();
-            let kpos = upper.find(&keyword.to_ascii_uppercase()).unwrap();
-            let real_keyword = &style_name[kpos..kpos + keyword.len()];
+            let Some(real_keyword) = keyword_substring_in_style_name(style_name, keyword) else {
+                continue;
+            };
             let bad_case = style_name.chars().next().is_some_and(|c| !c.is_uppercase())
                 || real_keyword
                     .chars()
@@ -270,7 +277,9 @@ fn check_width_vs_class(width_class: u16, nid: u16, text: &str, problems: &mut V
         if width_idx == 0 {
             continue;
         }
-        let word_before = words[width_idx - 1];
+        let Some(word_before) = words.get(width_idx - 1) else {
+            continue;
+        };
         for weight in WEIGHT_NAMES_CANONICAL {
             if word_before
                 .to_ascii_uppercase()
@@ -308,9 +317,9 @@ fn check_abbreviations(nid: u16, text: &str, problems: &mut Vec<Status>) {
             if style_name.eq_ignore_ascii_case(keyword) {
                 continue;
             }
-            let upper = style_name.to_ascii_uppercase();
-            let kpos = upper.find(&keyword.to_ascii_uppercase()).unwrap();
-            let real_keyword = &style_name[kpos..kpos + keyword.len()];
+            let Some(real_keyword) = keyword_substring_in_style_name(style_name, keyword) else {
+                continue;
+            };
             let extension = style_name.replace(real_keyword, "");
             if extension.is_empty() {
                 continue;
@@ -333,11 +342,7 @@ fn check_abbreviations(nid: u16, text: &str, problems: &mut Vec<Status>) {
 
 fn words_after_family(text: &str) -> Vec<&str> {
     let parts: Vec<&str> = text.split(' ').collect();
-    if parts.len() <= 1 {
-        vec![]
-    } else {
-        parts[1..].to_vec()
-    }
+    parts.get(1..).map(<[_]>::to_vec).unwrap_or_default()
 }
 
 #[cfg(test)]

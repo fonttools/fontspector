@@ -3,11 +3,7 @@ use fontspector_checkapi::{
     get_name_entry_string, get_name_platform_tuples, prelude::*, skip,
     supported_name_entry_encoding, testfont, FileTypeConvert, PlatformSelector,
 };
-use regex::Regex;
 use skrifa::raw::types::NameId;
-
-static YEAR_IN_COPYRIGHT: std::sync::LazyLock<Regex> =
-    std::sync::LazyLock::new(|| Regex::new(r"\b(19|20)\d{2}\b").expect("valid year regex"));
 
 #[check(
     id = "monotype/name/copyright_year",
@@ -63,10 +59,50 @@ fn decodable_copyright_entries(
 }
 
 fn latest_year_in_copyright(text: &str) -> Option<u16> {
-    YEAR_IN_COPYRIGHT
-        .find_iter(text)
-        .filter_map(|m| m.as_str().parse().ok())
-        .max()
+    let bytes = text.as_bytes();
+    let mut max_year = None;
+    for (start, _) in text.char_indices() {
+        let Some(year) = four_digit_year_at(text, bytes, start) else {
+            continue;
+        };
+        max_year = Some(max_year.map_or(year, |m: u16| m.max(year)));
+    }
+    max_year
+}
+
+fn four_digit_year_at(text: &str, bytes: &[u8], start: usize) -> Option<u16> {
+    if !year_token_boundary_before(bytes, start) {
+        return None;
+    }
+    let chunk = text.get(start..start.checked_add(4)?)?;
+    let chunk_bytes = chunk.as_bytes();
+    if chunk_bytes.len() != 4 {
+        return None;
+    }
+    if !year_token_boundary_after(bytes, start + 4) {
+        return None;
+    }
+    let (Some(b0), Some(b1), Some(b2), Some(b3)) = (
+        chunk_bytes.first(),
+        chunk_bytes.get(1),
+        chunk_bytes.get(2),
+        chunk_bytes.get(3),
+    ) else {
+        return None;
+    };
+    let valid_prefix = matches!((*b0, *b1), (b'1', b'9') | (b'2', b'0'));
+    if !valid_prefix || !b2.is_ascii_digit() || !b3.is_ascii_digit() {
+        return None;
+    }
+    chunk.parse().ok()
+}
+
+fn year_token_boundary_before(bytes: &[u8], index: usize) -> bool {
+    index == 0 || !bytes.get(index - 1).is_some_and(u8::is_ascii_alphanumeric)
+}
+
+fn year_token_boundary_after(bytes: &[u8], index: usize) -> bool {
+    !bytes.get(index).is_some_and(u8::is_ascii_alphanumeric)
 }
 
 fn run_copyright_year_check(
