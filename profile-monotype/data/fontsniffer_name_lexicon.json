@@ -1,0 +1,300 @@
+{
+  "extracted_from": "fonttoolkit/cli/FontSniffer.py",
+  "fonttoolkit_root": "C:\\projects\\fonttools-fonttoolkit",
+  "notes": [
+    "widthNamesAll / weightNamesAll match FontSniffer flat_* + set() construction.",
+    "weight_names_canonical is weightNames.keys() only (FontSniffer ID 70 width-before-weight).",
+    "ExtraCompressed abbreviations are one string in FontSniffer (missing commas in widthNames)."
+  ],
+  "width_names": {
+    "ExtraCompressed": [
+      "ExtraCompXCompXCm"
+    ],
+    "Compressed": [
+      "Comp",
+      "Cm"
+    ],
+    "Condensed": [
+      "Cond",
+      "Cn"
+    ],
+    "SemiCondensed": [
+      "SemiCond",
+      "SmCond",
+      "SmCn"
+    ],
+    "Normal": [],
+    "SemiExtended": [
+      "SemiExt",
+      "SmExt"
+    ],
+    "Extended": [
+      "Ext"
+    ],
+    "Wide": [
+      "Wd"
+    ],
+    "ExtraWide": [
+      "XWide",
+      "XtraWd",
+      "XWd"
+    ]
+  },
+  "other_width_names": {
+    "Narrow": [
+      "Nar"
+    ],
+    "ExtraExtended": [
+      "XExtended",
+      "ExtraExt",
+      "XExt"
+    ],
+    "ExtraExpanded": [
+      "Extra-expanded",
+      "XExpanded",
+      "ExtraExp",
+      "XExp"
+    ],
+    "UltraExpanded": [
+      "Ultra-expanded",
+      "UExpanded",
+      "UltraExp",
+      "UExp"
+    ]
+  },
+  "weight_names": {
+    "Hairline": [
+      "Hair",
+      "Hl"
+    ],
+    "Thin": [
+      "Th"
+    ],
+    "ExtraLight": [
+      "XLight",
+      "XtraLt",
+      "XLt"
+    ],
+    "Light": [
+      "Lt"
+    ],
+    "SemiLight": [
+      "SmLt"
+    ],
+    "Regular": [
+      "Reg"
+    ],
+    "Medium": [
+      "Md",
+      "Med"
+    ],
+    "SemiBold": [
+      "SmBd"
+    ],
+    "Bold": [
+      "Bd"
+    ],
+    "ExtraBold": [
+      "XBold",
+      "XtraBold",
+      "XBd"
+    ],
+    "Black": [
+      "Blk",
+      "Bl"
+    ],
+    "ExtraBlack": [
+      "XBlack",
+      "XtraBlack",
+      "XBlk",
+      "XBl"
+    ]
+  },
+  "other_weight_names": {
+    "UltraLight": [
+      "Ultra-Light",
+      "UltraLt",
+      "ULt"
+    ],
+    "Book": [],
+    "Heavy": [
+      "Hv"
+    ],
+    "ExtraHeavy": [
+      "XHeavy",
+      "XtraHeavy",
+      "XHv"
+    ],
+    "UltraBlack": [
+      "Ultra-Black",
+      "UltraBlk",
+      "UBlk"
+    ]
+  },
+  "style_additions": {
+    "Extra": [
+      "Xtra",
+      "Ex",
+      "X"
+    ],
+    "Semi": [
+      "Sm"
+    ]
+  },
+  "other_style_additions": {
+    "Demi": [
+      "Dm"
+    ],
+    "Ultra": []
+  },
+  "width_names_all": [
+    "Cm",
+    "Cn",
+    "Comp",
+    "Compressed",
+    "Cond",
+    "Condensed",
+    "Ext",
+    "Extended",
+    "Extra-expanded",
+    "ExtraCompressed",
+    "ExtraCompXCompXCm",
+    "ExtraExp",
+    "ExtraExpanded",
+    "ExtraExt",
+    "ExtraExtended",
+    "ExtraWide",
+    "Nar",
+    "Narrow",
+    "Normal",
+    "SemiCond",
+    "SemiCondensed",
+    "SemiExt",
+    "SemiExtended",
+    "SmCn",
+    "SmCond",
+    "SmExt",
+    "UExp",
+    "UExpanded",
+    "Ultra-expanded",
+    "UltraExp",
+    "UltraExpanded",
+    "Wd",
+    "Wide",
+    "XExp",
+    "XExpanded",
+    "XExt",
+    "XExtended",
+    "XtraWd",
+    "XWd",
+    "XWide"
+  ],
+  "weight_names_all": [
+    "Bd",
+    "Bl",
+    "Black",
+    "Blk",
+    "Bold",
+    "Book",
+    "ExtraBlack",
+    "ExtraBold",
+    "ExtraHeavy",
+    "ExtraLight",
+    "Hair",
+    "Hairline",
+    "Heavy",
+    "Hl",
+    "Hv",
+    "Light",
+    "Lt",
+    "Md",
+    "Med",
+    "Medium",
+    "Reg",
+    "Regular",
+    "SemiBold",
+    "SemiLight",
+    "SmBd",
+    "SmLt",
+    "Th",
+    "Thin",
+    "UBlk",
+    "ULt",
+    "Ultra-Black",
+    "Ultra-Light",
+    "UltraBlack",
+    "UltraBlk",
+    "UltraLight",
+    "UltraLt",
+    "XBd",
+    "XBl",
+    "XBlack",
+    "XBlk",
+    "XBold",
+    "XHeavy",
+    "XHv",
+    "XLight",
+    "XLt",
+    "XtraBlack",
+    "XtraBold",
+    "XtraHeavy",
+    "XtraLt"
+  ],
+  "weight_names_canonical": [
+    "Black",
+    "Bold",
+    "ExtraBlack",
+    "ExtraBold",
+    "ExtraLight",
+    "Hairline",
+    "Light",
+    "Medium",
+    "Regular",
+    "SemiBold",
+    "SemiLight",
+    "Thin"
+  ],
+  "weight_width_names_all": [
+    "Black",
+    "Bold",
+    "Book",
+    "Compressed",
+    "Condensed",
+    "Extended",
+    "ExtraBlack",
+    "ExtraBold",
+    "ExtraCompressed",
+    "ExtraExpanded",
+    "ExtraExtended",
+    "ExtraHeavy",
+    "ExtraLight",
+    "ExtraWide",
+    "Hairline",
+    "Heavy",
+    "Light",
+    "Medium",
+    "Narrow",
+    "Normal",
+    "Regular",
+    "SemiBold",
+    "SemiCondensed",
+    "SemiExtended",
+    "SemiLight",
+    "Thin",
+    "UltraBlack",
+    "UltraExpanded",
+    "UltraLight",
+    "Wide"
+  ],
+  "style_additions_all": [
+    "Demi",
+    "Dm",
+    "Ex",
+    "Extra",
+    "Semi",
+    "Sm",
+    "Ultra",
+    "X",
+    "Xtra"
+  ]
+}

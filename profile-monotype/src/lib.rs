@@ -107,6 +107,7 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_section("Selected Name Table Checks")
             .add_and_register_check(checks::monotype::copyright_year)
             .add_and_register_check(checks::monotype::foundry_entries)
+            .add_and_register_check(checks::monotype::style_name_conventions)
             .add_and_register_check(fw_checks::fontwerk::name_consistency);
         builder.build("monotype", cr)
     }
