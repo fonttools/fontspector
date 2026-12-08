@@ -53,7 +53,8 @@ fn decodable_copyright_entries(
             encoding_id: platform_tuple.1,
             language_id: platform_tuple.2,
         };
-        if let Some(name_string) = get_name_entry_string(&font.font(), selector.clone(), NameId::new(0))
+        if let Some(name_string) =
+            get_name_entry_string(&font.font(), selector.clone(), NameId::new(0))
         {
             entries.push((selector, name_string.to_string()));
         }
@@ -68,7 +69,10 @@ fn latest_year_in_copyright(text: &str) -> Option<u16> {
         .max()
 }
 
-fn run_copyright_year_check(entries: &[(PlatformSelector, String)], current_year: i32) -> CheckFnResult {
+fn run_copyright_year_check(
+    entries: &[(PlatformSelector, String)],
+    current_year: i32,
+) -> CheckFnResult {
     let mut problems = vec![];
     for (selector, text) in entries {
         let label = format!(
@@ -100,8 +104,8 @@ mod tests {
 
     use super::{copyright_year, latest_year_in_copyright, run_copyright_year_check};
     use fontspector_checkapi::codetesting::{
-        assert_pass, assert_results_contain, remove_name_entry, run_check,
-        set_name_entry, test_able,
+        assert_pass, assert_results_contain, remove_name_entry, run_check, set_name_entry,
+        test_able,
     };
     use fontspector_checkapi::{PlatformSelector, StatusCode};
     use skrifa::raw::types::NameId;
@@ -182,17 +186,17 @@ mod tests {
     #[test]
     fn warns_when_one_copyright_entry_is_stale_even_if_another_is_current() {
         let status = run_copyright_year_check(
-            &entries(&[
-                "Copyright © 2026 Example",
-                "Copyright © 2015 Example",
-            ]),
+            &entries(&["Copyright © 2026 Example", "Copyright © 2015 Example"]),
             2026,
         )
         .unwrap()
         .collect::<Vec<_>>();
         assert_eq!(status.len(), 1);
         assert_eq!(status[0].severity, StatusCode::Warn);
-        assert_eq!(status[0].code.as_deref(), Some("copyright-year-not-current"));
+        assert_eq!(
+            status[0].code.as_deref(),
+            Some("copyright-year-not-current")
+        );
     }
 
     #[test]

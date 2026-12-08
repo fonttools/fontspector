@@ -11,8 +11,7 @@ mod wrong_table_tags;
 
 pub use cmap::{bmp_has_cmap_format4_subtable, recordings_and_subtables};
 pub use name::{
-    copyright_year, foundry_entries, style_in_family_name, style_name_conventions,
-    version_format,
+    copyright_year, foundry_entries, style_in_family_name, style_name_conventions, version_format,
 };
 pub use unnecessary_tables::unnecessary_tables;
 pub use vertical_metrics_sane::vertical_metrics_sane;

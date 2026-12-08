@@ -43,9 +43,7 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::fstype)
             .with_configuration_defaults(
                 "monotype/OS2/fstype",
-                HashMap::from([
-                    ("fstype_value".to_string(), json!(4))
-                ]),
+                HashMap::from([("fstype_value".to_string(), json!(4))]),
             )
             .add_and_register_check(checks::monotype::style_in_family_name)
             .add_and_register_check(checks::monotype::recordings_and_subtables)
@@ -70,14 +68,8 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
                         "unnecessary_cff_tables".to_string(),
                         json!(["gasp", "cvt ", "kern"]),
                     ),
-                    (
-                        "unnecessary_ttf_tables".to_string(),
-                        json!(["VORG"]),
-                    ),
-                    (
-                        "unnecessary_varfont_tables".to_string(),
-                        json!(["kern"]),
-                    ),
+                    ("unnecessary_ttf_tables".to_string(), json!(["VORG"])),
+                    ("unnecessary_varfont_tables".to_string(), json!(["kern"])),
                 ]),
             )
             // TODO: implement more Monotype-specific checks
@@ -88,21 +80,18 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .include_profile("universal")
             .with_configuration_defaults(
                 "universal/required_name_ids",
-                HashMap::from([
-                    ("required_name_ids".to_string(), json!([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 25])),
-                ]),
+                HashMap::from([(
+                    "required_name_ids".to_string(),
+                    json!([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 25]),
+                )]),
             )
             .with_configuration_defaults(
                 "opentype/vendor_id",
-                HashMap::from([
-                    ("vendor_id".to_string(), json!("MONO"))
-                ]),
+                HashMap::from([("vendor_id".to_string(), json!("MONO"))]),
             )
             .with_configuration_defaults(
                 "valid_glyphnames",
-                HashMap::from([
-                    ("ALLOWED_SPECIAL_CHARS".to_string(), json!([".", "_", "-"]))
-                ]),
+                HashMap::from([("ALLOWED_SPECIAL_CHARS".to_string(), json!([".", "_", "-"]))]),
             )
             .add_section("Selected Name Table Checks")
             .add_and_register_check(checks::monotype::copyright_year)
