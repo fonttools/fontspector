@@ -4,9 +4,9 @@
 // Copyright © 2026 Monotype Imaging, Inc. All rights reserved
 //
 //! Monotype house style for family/style naming (clearance IDs 53, 68–71).
-//! Width/weight keyword lists match `FontSniffer.py` via `fontsniffer_name_lexicon.json`.
+//! Width/weight keyword lists match `fonttoolkit/cli/FontSniffer.py` (`weightWidthNamesAll`,
+//! `widthNamesAll`, `weightNames` keys, `styleAdditionsAll`).
 
-use super::fontsniffer_name_lexicon::FontSnifferNameLexicon;
 use fontspector_checkapi::{
     get_name_entry_string, get_name_platform_tuples, prelude::*, skip,
     supported_name_entry_encoding, testfont, FileTypeConvert, PlatformSelector,
@@ -15,6 +15,105 @@ use skrifa::raw::{types::NameId, TableProvider};
 
 const NUMERAL_NAME_IDS: [u16; 7] = [1, 2, 4, 16, 17, 21, 22];
 const WIDTH_STYLE_NAME_IDS: [u16; 6] = [1, 4, 16, 17, 21, 22];
+
+/// FontSniffer `weightWidthNamesAll`.
+const WEIGHT_WIDTH_NAMES_ALL: &[&str] = &[
+    "Black",
+    "Bold",
+    "Book",
+    "Compressed",
+    "Condensed",
+    "Extended",
+    "ExtraBlack",
+    "ExtraBold",
+    "ExtraCompressed",
+    "ExtraExpanded",
+    "ExtraExtended",
+    "ExtraHeavy",
+    "ExtraLight",
+    "ExtraWide",
+    "Hairline",
+    "Heavy",
+    "Light",
+    "Medium",
+    "Narrow",
+    "Normal",
+    "Regular",
+    "SemiBold",
+    "SemiCondensed",
+    "SemiExtended",
+    "SemiLight",
+    "Thin",
+    "UltraBlack",
+    "UltraExpanded",
+    "UltraLight",
+    "Wide",
+];
+
+/// FontSniffer `weightNames` keys only (width-before-weight).
+const WEIGHT_NAMES_CANONICAL: &[&str] = &[
+    "Black",
+    "Bold",
+    "ExtraBlack",
+    "ExtraBold",
+    "ExtraLight",
+    "Hairline",
+    "Light",
+    "Medium",
+    "Regular",
+    "SemiBold",
+    "SemiLight",
+    "Thin",
+];
+
+/// FontSniffer `widthNamesAll` (includes concatenated ExtraCompressed abbrevs quirk).
+const WIDTH_NAMES_ALL: &[&str] = &[
+    "Cm",
+    "Cn",
+    "Comp",
+    "Compressed",
+    "Cond",
+    "Condensed",
+    "Ext",
+    "Extended",
+    "Extra-expanded",
+    "ExtraCompressed",
+    "ExtraCompXCompXCm",
+    "ExtraExp",
+    "ExtraExpanded",
+    "ExtraExt",
+    "ExtraExtended",
+    "ExtraWide",
+    "Nar",
+    "Narrow",
+    "Normal",
+    "SemiCond",
+    "SemiCondensed",
+    "SemiExt",
+    "SemiExtended",
+    "SmCn",
+    "SmCond",
+    "SmExt",
+    "UExp",
+    "UExpanded",
+    "Ultra-expanded",
+    "UltraExp",
+    "UltraExpanded",
+    "Wd",
+    "Wide",
+    "XExp",
+    "XExpanded",
+    "XExt",
+    "XExtended",
+    "XtraWd",
+    "XWd",
+    "XWide",
+];
+
+/// FontSniffer `styleAdditionsAll`.
+const STYLE_ADDITIONS_ALL: &[&str] = &[
+    "Demi", "Dm", "Ex", "Extra", "Semi", "Sm", "Ultra", "X", "Xtra",
+];
 
 #[check(
     id = "monotype/name/style_name_conventions",
@@ -35,7 +134,6 @@ fn style_name_conventions(t: &Testable, _context: &Context) -> CheckFnResult {
         "OS/2 table required for width class rules."
     );
 
-    let lex = FontSnifferNameLexicon::load();
     let width_class = font.font().os2()?.us_width_class();
     let mut problems = vec![];
 
@@ -65,9 +163,9 @@ fn style_name_conventions(t: &Testable, _context: &Context) -> CheckFnResult {
             let Some(text) = name_text(&font, &selector, NameId::new(nid)) else {
                 continue;
             };
-            check_camelcase(&lex, nid, &text, &mut problems);
-            check_width_vs_class(&lex, width_class, nid, &text, &mut problems);
-            check_abbreviations(&lex, nid, &text, &mut problems);
+            check_camelcase(nid, &text, &mut problems);
+            check_width_vs_class(width_class, nid, &text, &mut problems);
+            check_abbreviations(nid, &text, &mut problems);
         }
     }
 
@@ -86,12 +184,21 @@ fn name_text(
     get_name_entry_string(&font.font(), selector.clone(), name_id).map(|s| s.to_string())
 }
 
-fn check_camelcase(lex: &FontSnifferNameLexicon, nid: u16, text: &str, problems: &mut Vec<Status>) {
-    for keyword in &lex.weight_width_names_all {
-        if !text
-            .to_ascii_uppercase()
-            .contains(&keyword.to_ascii_uppercase())
-        {
+fn width_token_is_width_name(token: &str) -> bool {
+    WIDTH_NAMES_ALL
+        .iter()
+        .any(|w| w.eq_ignore_ascii_case(token))
+}
+
+fn list_contains_ignore_ascii_case(haystack: &str, list: &[&str]) -> bool {
+    let upper = haystack.to_ascii_uppercase();
+    list.iter()
+        .any(|item| upper.contains(&item.to_ascii_uppercase()))
+}
+
+fn check_camelcase(nid: u16, text: &str, problems: &mut Vec<Status>) {
+    for keyword in WEIGHT_WIDTH_NAMES_ALL {
+        if !list_contains_ignore_ascii_case(text, std::slice::from_ref(keyword)) {
             continue;
         }
         let segments: Vec<&str> = if text.contains('-') {
@@ -102,10 +209,7 @@ fn check_camelcase(lex: &FontSnifferNameLexicon, nid: u16, text: &str, problems:
             vec![text]
         };
         for style_name in segments {
-            if !style_name
-                .to_ascii_uppercase()
-                .contains(&keyword.to_ascii_uppercase())
-            {
+            if !list_contains_ignore_ascii_case(style_name, std::slice::from_ref(keyword)) {
                 continue;
             }
             if style_name.eq_ignore_ascii_case(keyword) {
@@ -136,17 +240,11 @@ fn camelcase_expected(style_name: &str, found: &str, canonical: &str) -> String 
     style_name.replacen(found, canonical, 1)
 }
 
-fn check_width_vs_class(
-    lex: &FontSnifferNameLexicon,
-    width_class: u16,
-    nid: u16,
-    text: &str,
-    problems: &mut Vec<Status>,
-) {
+fn check_width_vs_class(width_class: u16, nid: u16, text: &str, problems: &mut Vec<Status>) {
     let words: Vec<&str> = text.split(' ').collect();
     if width_class == 5 {
         for word in &words {
-            if lex.width_token_is_width_name(word) && !word.eq_ignore_ascii_case("Normal") {
+            if width_token_is_width_name(word) && !word.eq_ignore_ascii_case("Normal") {
                 problems.push(Status::fail(
                     "normal-width-in-name",
                     &format!(
@@ -162,7 +260,7 @@ fn check_width_vs_class(
         return;
     }
     let upper_words: Vec<String> = words.iter().map(|w| w.to_ascii_uppercase()).collect();
-    for width_name in &lex.width_names_all {
+    for width_name in WIDTH_NAMES_ALL {
         let Some(width_idx) = upper_words
             .iter()
             .position(|w| w == &width_name.to_ascii_uppercase())
@@ -173,7 +271,7 @@ fn check_width_vs_class(
             continue;
         }
         let word_before = words[width_idx - 1];
-        for weight in &lex.weight_names_canonical {
+        for weight in WEIGHT_NAMES_CANONICAL {
             if word_before
                 .to_ascii_uppercase()
                 .contains(&weight.to_ascii_uppercase())
@@ -190,12 +288,7 @@ fn check_width_vs_class(
     }
 }
 
-fn check_abbreviations(
-    lex: &FontSnifferNameLexicon,
-    nid: u16,
-    text: &str,
-    problems: &mut Vec<Status>,
-) {
+fn check_abbreviations(nid: u16, text: &str, problems: &mut Vec<Status>) {
     if !text.contains(' ') {
         return;
     }
@@ -204,18 +297,12 @@ fn check_abbreviations(
     } else {
         text.split(' ').collect()
     };
-    for keyword in &lex.weight_width_names_all {
-        if !text
-            .to_ascii_uppercase()
-            .contains(&keyword.to_ascii_uppercase())
-        {
+    for keyword in WEIGHT_WIDTH_NAMES_ALL {
+        if !list_contains_ignore_ascii_case(text, std::slice::from_ref(keyword)) {
             continue;
         }
         for style_name in &word_slice {
-            if !style_name
-                .to_ascii_uppercase()
-                .contains(&keyword.to_ascii_uppercase())
-            {
+            if !list_contains_ignore_ascii_case(style_name, std::slice::from_ref(keyword)) {
                 continue;
             }
             if style_name.eq_ignore_ascii_case(keyword) {
@@ -228,8 +315,7 @@ fn check_abbreviations(
             if extension.is_empty() {
                 continue;
             }
-            if lex
-                .style_additions_all
+            if STYLE_ADDITIONS_ALL
                 .iter()
                 .any(|s| s.eq_ignore_ascii_case(&extension))
             {
@@ -258,13 +344,8 @@ fn words_after_family(text: &str) -> Vec<&str> {
 mod tests {
     #![allow(clippy::unwrap_used)]
 
-    use super::{check_width_vs_class, style_name_conventions, NUMERAL_NAME_IDS};
-    use crate::checks::monotype::name::fontsniffer_name_lexicon::FontSnifferNameLexicon;
-    use fontspector_checkapi::codetesting::run_check;
-    use fontspector_checkapi::codetesting::test_able;
-    use std::sync::LazyLock;
-
-    static LEX: LazyLock<FontSnifferNameLexicon> = LazyLock::new(FontSnifferNameLexicon::load);
+    use super::{check_width_vs_class, style_name_conventions, NUMERAL_NAME_IDS, WIDTH_NAMES_ALL};
+    use fontspector_checkapi::codetesting::{run_check, test_able};
 
     #[test]
     fn numerals_name_id_list_covers_family_and_style() {
@@ -273,19 +354,25 @@ mod tests {
     }
 
     #[test]
+    fn width_vocabulary_includes_fontsniffer_extra_compressed_quirk() {
+        assert!(
+            WIDTH_NAMES_ALL.contains(&"ExtraCompXCompXCm"),
+            "FontSniffer concatenates ExtraCompressed abbrevs (missing commas in widthNames)"
+        );
+    }
+
+    #[test]
     fn normal_width_flags_condensed_token() {
-        let lex = &*LEX;
         let mut problems = vec![];
-        check_width_vs_class(lex, 5, 17, "MyFamily Condensed", &mut problems);
+        check_width_vs_class(5, 17, "MyFamily Condensed", &mut problems);
         assert_eq!(problems.len(), 1);
         assert_eq!(problems[0].code.as_deref(), Some("normal-width-in-name"));
     }
 
     #[test]
     fn width_after_weight_flags_bold_condensed_order() {
-        let lex = &*LEX;
         let mut problems = vec![];
-        check_width_vs_class(lex, 3, 17, "Bold Condensed", &mut problems);
+        check_width_vs_class(3, 17, "Bold Condensed", &mut problems);
         assert_eq!(problems.len(), 1);
         assert_eq!(problems[0].code.as_deref(), Some("width-after-weight"));
     }

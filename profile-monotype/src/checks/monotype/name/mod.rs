@@ -1,5 +1,4 @@
 mod copyright_year;
-mod fontsniffer_name_lexicon;
 mod foundry_entries;
 mod style_in_family_name;
 mod style_name_conventions;
