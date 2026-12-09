@@ -1639,6 +1639,7 @@ dependencies = [
  "regex",
  "serde_json",
  "skrifa 0.50.0",
+ "unicode_names2",
  "write-fonts 0.56.0",
 ]
 
