@@ -1,8 +1,3 @@
-//
-// style_names.rs
-//
-// Copyright © 2026 Monotype Imaging, Inc. All rights reserved
-//
 //! Monotype house weight/width name lists (aligned with OS/2 weightclass / widthclass).
 
 use std::collections::HashSet;

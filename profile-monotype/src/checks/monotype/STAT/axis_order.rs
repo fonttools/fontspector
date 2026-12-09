@@ -1,9 +1,3 @@
-//
-// axis_order.rs
-//
-// Copyright © 2026 Monotype Imaging, Inc. All rights reserved
-//
-
 use fontspector_checkapi::{prelude::*, skip, testfont, FileTypeConvert};
 use skrifa::raw::TableProvider;
 

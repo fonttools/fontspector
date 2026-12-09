@@ -1,8 +1,3 @@
-//
-// axis_value_formats.rs
-//
-// Copyright © 2026 Monotype Imaging, Inc. All rights reserved
-//
 //! STAT axis value record formats aligned with FontSniffer house rules (clearance 235–238).
 
 use fontspector_checkapi::{prelude::*, skip, testfont, FileTypeConvert};
