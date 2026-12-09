@@ -73,10 +73,10 @@ fn legacy_kern_table(t: &Testable, _context: &Context) -> CheckFnResult {
         return Ok(Status::just_one_pass());
     }
 
-    return_result(vec![Status::fail(
+    Ok(Status::just_one_fail(
         "missing-legacy-kern",
         "Static TrueType font has GPOS kerning but no legacy 'kern' table.",
-    )])
+    ))
 }
 
 #[cfg(test)]
