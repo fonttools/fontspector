@@ -35,10 +35,7 @@ fn approx_eq(a: f32, b: f32) -> bool {
 fn width_class_fvar(t: &Testable, _context: &Context) -> CheckFnResult {
     let f = testfont!(t);
     skip!(!f.is_variable_font(), "not-variable", "Not a variable font");
-    let Some((_, _, wdth_default, _)) = f
-        .axis_ranges()
-        .find(|(tag, _, _, _)| tag == "wdth")
-    else {
+    let Some((_, _, wdth_default, _)) = f.axis_ranges().find(|(tag, _, _, _)| tag == "wdth") else {
         return Err(FontspectorError::skip("no-wdth", "No 'wdth' axis"));
     };
     let os2_value = f
@@ -80,7 +77,9 @@ fn width_class_fvar(t: &Testable, _context: &Context) -> CheckFnResult {
 mod tests {
     use super::*;
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, assert_skip, modify_fvar, run_check, test_able},
+        codetesting::{
+            assert_pass, assert_results_contain, assert_skip, modify_fvar, run_check, test_able,
+        },
         FileTypeConvert, StatusCode, TTF,
     };
     use skrifa::raw::TableProvider;

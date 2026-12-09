@@ -38,9 +38,7 @@ fn label_for_axis(
     value: f32,
     axis_values: &[AxisValue<'_>],
 ) -> Option<(String, bool)> {
-    let axis_index = stat_axis_tags
-        .iter()
-        .position(|t| t == axis_tag)? as u16;
+    let axis_index = stat_axis_tags.iter().position(|t| t == axis_tag)? as u16;
     for stat_axis_value_record in axis_values {
         let (name_id, elidable) = match stat_axis_value_record {
             AxisValue::Format1(av1) if av1.axis_index() == axis_index => {
@@ -49,8 +47,7 @@ fn label_for_axis(
                 }
                 (
                     av1.value_name_id(),
-                    av1
-                        .flags()
+                    av1.flags()
                         .contains(AxisValueTableFlags::ELIDABLE_AXIS_VALUE_NAME),
                 )
             }
@@ -60,8 +57,7 @@ fn label_for_axis(
                 }
                 (
                     av2.value_name_id(),
-                    av2
-                        .flags()
+                    av2.flags()
                         .contains(AxisValueTableFlags::ELIDABLE_AXIS_VALUE_NAME),
                 )
             }
@@ -71,8 +67,7 @@ fn label_for_axis(
                 }
                 (
                     av3.value_name_id(),
-                    av3
-                        .flags()
+                    av3.flags()
                         .contains(AxisValueTableFlags::ELIDABLE_AXIS_VALUE_NAME),
                 )
             }
@@ -150,8 +145,7 @@ pub fn stat_constructed_instance_name(
         }
     }
 
-    Ok(f
-        .get_best_name(&[NameId::SUBFAMILY_NAME])
+    Ok(f.get_best_name(&[NameId::SUBFAMILY_NAME])
         .filter(|s| !s.is_empty()))
 }
 
