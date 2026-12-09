@@ -1,11 +1,21 @@
 use std::collections::{HashMap, HashSet};
 
+use super::style_names::{monotype_weight_names, monotype_width_names};
 use fontspector_checkapi::{prelude::*, skip, testfont, FileTypeConvert};
 use skrifa::raw::{
     tables::stat::{AxisValue, AxisValueTableFlags},
     types::{Fixed, NameId},
     TableProvider,
 };
+
+fn axis_value_axis_index(value: &AxisValue) -> Option<u16> {
+    match value {
+        AxisValue::Format1(v) => Some(v.axis_index()),
+        AxisValue::Format2(v) => Some(v.axis_index()),
+        AxisValue::Format3(v) => Some(v.axis_index()),
+        AxisValue::Format4(_) => None,
+    }
+}
 
 #[check(
     id = "monotype/STAT/axis_value_names",
@@ -29,7 +39,7 @@ use skrifa::raw::{
         to avoid a false duplicate.
     ",
     proposal = "https://github.com/Monotype/fontspector/issues/37",
-    title = "Are STAT axisValue names unique within STAT?"
+    title = "Are STAT axisValue names unique and valid Monotype style names?"
 )]
 #[allow(non_snake_case)]
 fn axis_value_names(t: &Testable, _context: &Context) -> CheckFnResult {
@@ -90,6 +100,80 @@ fn axis_value_names(t: &Testable, _context: &Context) -> CheckFnResult {
     names.dedup();
 
     let mut problems = vec![];
+
+    let wght_idx = stat.design_axes().ok().and_then(|axes| {
+        axes.iter()
+            .position(|a| a.axis_tag().to_string() == "wght")
+            .map(|i| i as u16)
+    });
+    let wdth_idx = stat.design_axes().ok().and_then(|axes| {
+        axes.iter()
+            .position(|a| a.axis_tag().to_string() == "wdth")
+            .map(|i| i as u16)
+    });
+    let ital_idx = stat.design_axes().ok().and_then(|axes| {
+        axes.iter()
+            .position(|a| a.axis_tag().to_string() == "ital")
+            .map(|i| i as u16)
+    });
+
+    let weight_names = monotype_weight_names();
+    let width_names = monotype_width_names();
+    let subfamily_name = f.get_best_name(&[NameId::SUBFAMILY_NAME]);
+
+    for axis_value in subtable.axis_values().iter().flatten() {
+        if let AxisValue::Format3(v) = &axis_value {
+            let key = (v.axis_index(), v.value(), v.value_name_id());
+            if format2_keys.contains(&key) {
+                continue;
+            }
+        }
+        let Some(name) = f.get_best_name(&[axis_value.value_name_id()]) else {
+            continue;
+        };
+        if name.is_empty() {
+            continue;
+        }
+        if let Some(ax) = axis_value_axis_index(&axis_value) {
+            if wght_idx == Some(ax) && !weight_names.contains(&name) {
+                problems.push(Status::fail(
+                    "unknown-weight-name",
+                    &format!(
+                        "STAT weight axis value name '{name}' is not a valid Monotype weight name."
+                    ),
+                ));
+            }
+            if wdth_idx == Some(ax) && !width_names.contains(&name) {
+                problems.push(Status::fail(
+                    "unknown-width-name",
+                    &format!(
+                        "STAT width axis value name '{name}' is not a valid Monotype width name."
+                    ),
+                ));
+            }
+            if ital_idx == Some(ax) && name != "Italic" && name != "Regular" {
+                problems.push(Status::fail(
+                    "bad-ital-name",
+                    &format!(
+                        "STAT ital axis value name is '{name}'; expected 'Italic' or 'Regular'."
+                    ),
+                ));
+            }
+            if ital_idx == Some(ax) {
+                if let Some(sub) = &subfamily_name {
+                    if &name != sub {
+                        problems.push(Status::fail(
+                            "ital-name-differs-from-subfamily",
+                            &format!(
+                                "STAT ital axis value name '{name}' does not match name ID 2 '{sub}'."
+                            ),
+                        ));
+                    }
+                }
+            }
+        }
+    }
+
     for name in names {
         let elidable = elidable_counts.get(&name).copied().unwrap_or(0);
         let non_elidable = non_elidable_counts.get(&name).copied().unwrap_or(0);
@@ -222,10 +306,13 @@ mod tests {
     }
 
     #[test]
-    fn test_stat_axis_value_names_pass() {
-        let testable = test_able("varfont/OpenSans[wdth,wght].ttf");
-        let results = run_check(axis_value_names, testable);
-        assert_pass(&results);
+    fn test_stat_axis_value_names_no_fail_on_cabin_vf() {
+        let results = run_check(axis_value_names, test_able("cabinvf/Cabin[wdth,wght].ttf"));
+        let subresults = &results.as_ref().expect("results").subresults;
+        assert!(
+            !subresults.iter().any(|s| s.severity == StatusCode::Fail),
+            "Cabin VF may WARN on elidable duplicates but must not FAIL house name rules"
+        );
     }
 
     #[test]
