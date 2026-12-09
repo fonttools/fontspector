@@ -103,9 +103,36 @@ mod tests {
 
     use super::gasp;
     use fontspector_checkapi::{
-        codetesting::{assert_skip, run_check, test_able},
-        StatusCode,
+        codetesting::{assert_results_contain, assert_skip, run_check, test_able},
+        StatusCode, Testable,
     };
+    use write_fonts::{
+        tables::{
+            gasp::{Gasp, GaspRange, GaspRangeBehavior},
+            head::Head,
+            maxp::Maxp,
+        },
+        FontBuilder,
+    };
+
+    fn font_with_gasp(version: u16, lowest_rec_ppem: u16, ranges: Vec<GaspRange>) -> Testable {
+        let mut builder = FontBuilder::new();
+        builder.add_table(&Maxp::default()).unwrap();
+        builder
+            .add_table(&Head {
+                lowest_rec_ppem,
+                ..Default::default()
+            })
+            .unwrap();
+        builder
+            .add_table(&Gasp {
+                version,
+                num_ranges: ranges.len() as u16,
+                gasp_ranges: ranges,
+            })
+            .unwrap();
+        Testable::new_with_contents("demo.ttf", builder.build())
+    }
 
     #[test]
     fn test_skip_cff() {
@@ -140,5 +167,68 @@ mod tests {
         let testable = test_able("mada/Mada-Regular.ttf");
         let results = run_check(gasp, testable);
         assert!(results.is_some());
+    }
+
+    #[test]
+    fn test_bad_gasp_version() {
+        let testable = font_with_gasp(
+            0,
+            9,
+            vec![GaspRange {
+                range_max_ppem: 0xFFFF,
+                range_gasp_behavior: GaspRangeBehavior::GASP_DOGRAY
+                    | GaspRangeBehavior::GASP_SYMMETRIC_SMOOTHING,
+            }],
+        );
+        let results = run_check(gasp, testable);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("bad-gasp-version".to_string()),
+        );
+    }
+
+    #[test]
+    fn test_gasp_range_not_lowest_rec_ppem_minus_1() {
+        let testable = font_with_gasp(
+            1,
+            9, // expected rangeMaxPPEM key = 8
+            vec![GaspRange {
+                range_max_ppem: 0xFFFF,
+                range_gasp_behavior: GaspRangeBehavior::GASP_DOGRAY
+                    | GaspRangeBehavior::GASP_SYMMETRIC_SMOOTHING,
+            }],
+        );
+        let results = run_check(gasp, testable);
+        assert_results_contain(
+            &results,
+            StatusCode::Warn,
+            Some("gasp-range-not-lowest-rec-ppem-minus-1".to_string()),
+        );
+    }
+
+    #[test]
+    fn test_gasp_small_ppem_flags_incomplete() {
+        let testable = font_with_gasp(
+            1,
+            9, // expected key 8 present so range warn is avoided
+            vec![
+                GaspRange {
+                    range_max_ppem: 8,
+                    range_gasp_behavior: GaspRangeBehavior::GASP_GRIDFIT,
+                },
+                GaspRange {
+                    range_max_ppem: 0xFFFF,
+                    range_gasp_behavior: GaspRangeBehavior::GASP_DOGRAY
+                        | GaspRangeBehavior::GASP_SYMMETRIC_SMOOTHING,
+                },
+            ],
+        );
+        let results = run_check(gasp, testable);
+        assert_results_contain(
+            &results,
+            StatusCode::Warn,
+            Some("gasp-small-ppem-flags-incomplete".to_string()),
+        );
     }
 }

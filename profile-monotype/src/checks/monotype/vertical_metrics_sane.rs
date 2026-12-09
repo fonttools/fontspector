@@ -239,7 +239,12 @@ mod tests {
         StatusCode, Testable,
     };
     use write_fonts::{
-        tables::{head::Head, hhea::Hhea, maxp::Maxp, os2::Os2},
+        tables::{
+            head::Head,
+            hhea::Hhea,
+            maxp::Maxp,
+            os2::{Os2, SelectionFlags},
+        },
         FontBuilder,
     };
 
@@ -410,6 +415,140 @@ mod tests {
             &results,
             StatusCode::Fail,
             Some("typo-range-below-upm".to_string()),
+        );
+    }
+
+    fn build_metrics_font(hhea: Hhea, os2: Os2, head: Head) -> Testable {
+        let mut font_builder = FontBuilder::new();
+        font_builder.add_table(&Maxp::default()).unwrap();
+        font_builder.add_table(&head).unwrap();
+        font_builder.add_table(&hhea).unwrap();
+        font_builder.add_table(&os2).unwrap();
+        Testable::new_with_contents("demo.ttf", font_builder.build())
+    }
+
+    #[test]
+    fn test_use_typo_metrics_should_be_off() {
+        // hhea matches usWin* only, but USE_TYPO_METRICS is set.
+        let hhea = Hhea {
+            ascender: 800.into(),
+            descender: (-200).into(),
+            line_gap: 0.into(),
+            ..Default::default()
+        };
+        let os2 = Os2 {
+            us_win_ascent: 800,
+            us_win_descent: 200,
+            s_typo_ascender: 1000,
+            s_typo_descender: -200,
+            s_typo_line_gap: 0,
+            fs_selection: SelectionFlags::USE_TYPO_METRICS,
+            ..Default::default()
+        };
+        let head = Head {
+            units_per_em: 1000,
+            y_max: 800,
+            y_min: -200,
+            ..Default::default()
+        };
+        let results = run_check(vertical_metrics_sane, build_metrics_font(hhea, os2, head));
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("use-typo-metrics-should-be-off".to_string()),
+        );
+    }
+
+    #[test]
+    fn test_use_typo_metrics_should_be_on() {
+        // hhea matches sTypo* only, but USE_TYPO_METRICS is unset.
+        let hhea = Hhea {
+            ascender: 1000.into(),
+            descender: (-200).into(),
+            line_gap: 50.into(),
+            ..Default::default()
+        };
+        let os2 = Os2 {
+            us_win_ascent: 800,
+            us_win_descent: 200,
+            s_typo_ascender: 1000,
+            s_typo_descender: -200,
+            s_typo_line_gap: 50,
+            ..Default::default()
+        };
+        let head = Head {
+            units_per_em: 1000,
+            y_max: 800,
+            y_min: -200,
+            ..Default::default()
+        };
+        let results = run_check(vertical_metrics_sane, build_metrics_font(hhea, os2, head));
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("use-typo-metrics-should-be-on".to_string()),
+        );
+    }
+
+    #[test]
+    fn test_win_ascent_below_ymax() {
+        let hhea = Hhea {
+            ascender: 1000.into(),
+            descender: (-200).into(),
+            line_gap: 0.into(),
+            ..Default::default()
+        };
+        let os2 = Os2 {
+            us_win_ascent: 500,
+            us_win_descent: 200,
+            s_typo_ascender: 1000,
+            s_typo_descender: -200,
+            s_typo_line_gap: 0,
+            fs_selection: SelectionFlags::USE_TYPO_METRICS,
+            ..Default::default()
+        };
+        let head = Head {
+            units_per_em: 1000,
+            y_max: 800,
+            y_min: -100,
+            ..Default::default()
+        };
+        let results = run_check(vertical_metrics_sane, build_metrics_font(hhea, os2, head));
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("win-ascent-below-ymax".to_string()),
+        );
+    }
+
+    #[test]
+    fn test_win_descent_below_ymin() {
+        let hhea = Hhea {
+            ascender: 1000.into(),
+            descender: (-200).into(),
+            line_gap: 0.into(),
+            ..Default::default()
+        };
+        let os2 = Os2 {
+            us_win_ascent: 1000,
+            us_win_descent: 50,
+            s_typo_ascender: 1000,
+            s_typo_descender: -200,
+            s_typo_line_gap: 0,
+            fs_selection: SelectionFlags::USE_TYPO_METRICS,
+            ..Default::default()
+        };
+        let head = Head {
+            units_per_em: 1000,
+            y_max: 800,
+            y_min: -200,
+            ..Default::default()
+        };
+        let results = run_check(vertical_metrics_sane, build_metrics_font(hhea, os2, head));
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("win-descent-below-ymin".to_string()),
         );
     }
 }
