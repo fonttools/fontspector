@@ -9,9 +9,7 @@ use fontspector_checkapi::{prelude::*, skip, testfont, FileTypeConvert};
 use skrifa::raw::{tables::stat::AxisValue, TableProvider};
 
 fn axis_index(stat_axes: &[skrifa::raw::tables::stat::AxisRecord], tag: &str) -> Option<usize> {
-    stat_axes
-        .iter()
-        .position(|a| a.axis_tag().to_string() == tag)
+    stat_axes.iter().position(|a| a.axis_tag() == tag)
 }
 
 fn record_axis_index(value: &AxisValue) -> Option<u16> {
@@ -45,8 +43,8 @@ fn axis_value_formats(t: &Testable, _context: &Context) -> CheckFnResult {
     };
 
     let axes = stat.design_axes()?;
-    let ital_idx = axis_index(&axes, "ital");
-    let wght_idx = axis_index(&axes, "wght");
+    let ital_idx = axis_index(axes, "ital");
+    let wght_idx = axis_index(axes, "wght");
     let is_italic = f.is_italic().unwrap_or(false);
 
     let values: Vec<_> = subtable.axis_values().iter().flatten().collect();

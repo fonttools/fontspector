@@ -103,17 +103,17 @@ fn axis_value_names(t: &Testable, _context: &Context) -> CheckFnResult {
 
     let wght_idx = stat.design_axes().ok().and_then(|axes| {
         axes.iter()
-            .position(|a| a.axis_tag().to_string() == "wght")
+            .position(|a| a.axis_tag() == "wght")
             .map(|i| i as u16)
     });
     let wdth_idx = stat.design_axes().ok().and_then(|axes| {
         axes.iter()
-            .position(|a| a.axis_tag().to_string() == "wdth")
+            .position(|a| a.axis_tag() == "wdth")
             .map(|i| i as u16)
     });
     let ital_idx = stat.design_axes().ok().and_then(|axes| {
         axes.iter()
-            .position(|a| a.axis_tag().to_string() == "ital")
+            .position(|a| a.axis_tag() == "ital")
             .map(|i| i as u16)
     });
 

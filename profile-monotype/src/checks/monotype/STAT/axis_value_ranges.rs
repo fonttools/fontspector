@@ -14,16 +14,14 @@ const NEG_INF: f32 = -32768.0;
 const POS_INF: f32 = 32767.0;
 
 fn axis_index(stat_axes: &[skrifa::raw::tables::stat::AxisRecord], tag: &str) -> Option<usize> {
-    stat_axes
-        .iter()
-        .position(|a| a.axis_tag().to_string() == tag)
+    stat_axes.iter().position(|a| a.axis_tag() == tag)
 }
 
 fn fvar_limits(f: &fontspector_checkapi::TestFont, tag: &str) -> Option<(f32, f32)> {
     f.font()
         .axes()
         .iter()
-        .find(|a| a.tag().to_string() == tag)
+        .find(|a| a.tag() == tag)
         .map(|a| (a.min_value(), a.max_value()))
 }
 
@@ -58,7 +56,7 @@ fn axis_value_ranges(t: &Testable, _context: &Context) -> CheckFnResult {
     };
 
     let axes = stat.design_axes()?;
-    let wght_idx = axis_index(&axes, "wght").map(|i| i as u16);
+    let wght_idx = axis_index(axes, "wght").map(|i| i as u16);
     let values: Vec<_> = subtable.axis_values().iter().flatten().collect();
     let mut problems = vec![];
 
@@ -122,9 +120,12 @@ fn axis_value_ranges(t: &Testable, _context: &Context) -> CheckFnResult {
             })
             .collect();
         ranges.sort_by_key(|(min, _)| min.to_bits());
-        for window in ranges.windows(2) {
-            let (_, max_a) = window[0];
-            let (min_b, _) = window[1];
+        for pair in ranges.windows(2) {
+            let (Some(left), Some(right)) = (pair.first(), pair.get(1)) else {
+                continue;
+            };
+            let (_, max_a) = left;
+            let (min_b, _) = right;
             if max_a.to_f32() > min_b.to_f32() {
                 problems.push(Status::fail(
                     "overlapping-axis-value-ranges",

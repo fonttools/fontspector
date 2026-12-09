@@ -152,12 +152,10 @@ pub fn monotype_width_names() -> HashSet<String> {
 
 /// Maps a STAT weight style name to the expected OS/2 usWeightClass value.
 pub fn weight_class_for_style_name(name: &str) -> Option<u16> {
-    for class in [50, 100, 200, 300, 350, 400, 500, 600, 700, 800, 900, 950] {
-        if preferred_weight_names(class).is_some_and(|names| names.contains(&name))
-            || other_weight_names(class).is_some_and(|names| names.contains(&name))
-        {
-            return Some(class);
-        }
-    }
-    None
+    [50, 100, 200, 300, 350, 400, 500, 600, 700, 800, 900, 950]
+        .into_iter()
+        .find(|&class| {
+            preferred_weight_names(class).is_some_and(|names| names.contains(&name))
+                || other_weight_names(class).is_some_and(|names| names.contains(&name))
+        })
 }
