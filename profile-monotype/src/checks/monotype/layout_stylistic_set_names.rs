@@ -254,11 +254,16 @@ fn canonical_mt_name(name: &str) -> Option<&'static str> {
         .copied()
 }
 
-fn stylistic_set_friendly_name(font: &TestFont<'_>, ui_name_id: skrifa::string::StringId) -> Option<String> {
+fn stylistic_set_friendly_name(
+    font: &TestFont<'_>,
+    ui_name_id: skrifa::string::StringId,
+) -> Option<String> {
     font.get_best_name(&[ui_name_id])
 }
 
-fn glyph_name_sets(font: &TestFont<'_>) -> Result<(HashSet<String>, HashSet<String>), FontspectorError> {
+fn glyph_name_sets(
+    font: &TestFont<'_>,
+) -> Result<(HashSet<String>, HashSet<String>), FontspectorError> {
     let mut exact = HashSet::new();
     let mut lower = HashSet::new();
     for (_, name) in GlyphNames::new(&font.font()).iter() {
@@ -311,12 +316,7 @@ fn missing_glyph_refs_in_alternate_name(
     let mut missing = Vec::new();
     if compound {
         let mut normalized = feature_name.to_string();
-        for from in [
-            "Alternate",
-            "Alternative",
-            "Rounded",
-            "Round",
-        ] {
+        for from in ["Alternate", "Alternative", "Rounded", "Round"] {
             normalized = normalized.replace(from, "");
         }
         for sep in [',', ';', '+'] {
@@ -447,12 +447,7 @@ fn layout_stylistic_set_names(t: &Testable, _context: &Context) -> CheckFnResult
                 continue;
             }
         }
-        problems.extend(evaluate_stylistic_set(
-            &tag,
-            &feature_name,
-            &exact,
-            &lower,
-        ));
+        problems.extend(evaluate_stylistic_set(&tag, &feature_name, &exact, &lower));
     }
     return_result(problems)
 }
@@ -463,18 +458,14 @@ mod tests {
 
     #[test]
     fn canonical_match_is_case_insensitive() {
-        assert_eq!(
-            canonical_mt_name("alternate a"),
-            Some("Alternate a")
-        );
+        assert_eq!(canonical_mt_name("alternate a"), Some("Alternate a"));
     }
 
     #[test]
     fn compound_alternate_name_flags_missing_glyph() {
         let exact = HashSet::from(["a".to_string()]);
         let lower: HashSet<String> = exact.iter().map(|s| s.to_lowercase()).collect();
-        let missing =
-            missing_glyph_refs_in_alternate_name("Alternate a and z", &exact, &lower);
+        let missing = missing_glyph_refs_in_alternate_name("Alternate a and z", &exact, &lower);
         assert!(missing.iter().any(|m| m.contains('z')));
     }
 
