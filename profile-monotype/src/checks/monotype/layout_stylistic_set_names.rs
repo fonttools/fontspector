@@ -412,7 +412,7 @@ fn evaluate_stylistic_set(
         consistent labels across the library. Names that cite Alternate or Rounded
         variants must refer to glyphs that exist in the font.
     ",
-    proposal = "https://github.com/fonttools/fontspector/issues/94",
+    proposal = "https://github.com/Monotype/fontspector/issues/94",
     title = "Do stylistic set names follow the Monotype standard list?"
 )]
 fn layout_stylistic_set_names(t: &Testable, _context: &Context) -> CheckFnResult {
