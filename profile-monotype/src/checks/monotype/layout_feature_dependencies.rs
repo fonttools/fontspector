@@ -3,8 +3,8 @@
 //
 // Copyright © 2026 Monotype Imaging, Inc. All rights reserved
 //
-//! OpenType layout feature dependencies (clearance ID 204).
-//! Mirrors `fonttoolkit/cli/FontSniffer.py` (`check_OTFeatures`): subs requires sinf in GSUB.
+//! OpenType layout feature dependencies (clearance IDs 204, 204b).
+//! Sniffer originally enforced subs → sinf; clearance 204b adds the reverse pairing.
 
 use fontspector_checkapi::{prelude::*, skip, testfont, FileTypeConvert};
 use skrifa::raw::TableProvider;
@@ -14,25 +14,31 @@ fn gsub_has_feature_with_prefix(font: &fontspector_checkapi::TestFont<'_>, prefi
         .any(|(record, _)| record.feature_tag().to_string().starts_with(prefix))
 }
 
-fn subs_without_sinf_status(font: &fontspector_checkapi::TestFont<'_>) -> Option<Status> {
-    if !gsub_has_feature_with_prefix(font, "subs") {
-        return None;
+fn layout_feature_dependency_statuses(font: &fontspector_checkapi::TestFont<'_>) -> Vec<Status> {
+    let has_subs = gsub_has_feature_with_prefix(font, "subs");
+    let has_sinf = gsub_has_feature_with_prefix(font, "sinf");
+    let mut out = Vec::new();
+    if has_subs && !has_sinf {
+        out.push(Status::warn(
+            "subs-without-sinf",
+            "GSUB has a 'subs' feature but no 'sinf' feature.",
+        ));
     }
-    if gsub_has_feature_with_prefix(font, "sinf") {
-        return None;
+    if has_sinf && !has_subs {
+        out.push(Status::warn(
+            "sinf-without-subs",
+            "GSUB has a 'sinf' feature but no 'subs' feature.",
+        ));
     }
-    Some(Status::warn(
-        "subs-without-sinf",
-        "GSUB has a 'subs' feature but no 'sinf' feature.",
-    ))
+    out
 }
 
 #[check(
     id = "monotype/layout_feature_dependencies",
     rationale = "
-        When a font implements the subscript ('subs') feature, InDesign also expects the
-        scientific inferiors ('sinf') feature to be present in GSUB. If 'sinf' is missing,
-        InDesign can treat related features as broken.
+        Subscript ('subs') and scientific inferiors ('sinf') are paired in Monotype clearance.
+        If either feature is present in GSUB, the other should be present too. InDesign can
+        treat an unpaired feature as missing or broken.
     ",
     proposal = "https://github.com/Monotype/fontspector/issues/93",
     title = "Are dependent OpenType features present?"
@@ -42,11 +48,7 @@ fn layout_feature_dependencies(t: &Testable, _context: &Context) -> CheckFnResul
     if font.font().gsub().is_err() {
         skip!("no-gsub", "No GSUB table");
     }
-    return_result(
-        subs_without_sinf_status(&font)
-            .into_iter()
-            .collect::<Vec<_>>(),
-    )
+    return_result(layout_feature_dependency_statuses(&font))
 }
 
 #[cfg(test)]
@@ -104,6 +106,17 @@ mod tests {
             &run_check(layout_feature_dependencies, testable),
             StatusCode::Warn,
             Some("subs-without-sinf".to_string()),
+        );
+    }
+
+    #[test]
+    fn warn_when_sinf_without_subs() {
+        let mut testable = test_able("mada/Mada-Regular.ttf");
+        set_gsub_features(&mut testable, &[b"sinf"]);
+        assert_results_contain(
+            &run_check(layout_feature_dependencies, testable),
+            StatusCode::Warn,
+            Some("sinf-without-subs".to_string()),
         );
     }
 }
