@@ -176,7 +176,9 @@ mod tests {
 
     #[test]
     fn integration_extension_mismatch_cff_named_ttf() {
-        let bytes = test_able("source-sans-pro/OTF/SourceSansPro-Black.otf").contents.clone();
+        let bytes = test_able("source-sans-pro/OTF/SourceSansPro-Black.otf")
+            .contents
+            .clone();
         let testable = Testable::new_with_contents("SourceSansPro-Black.ttf", bytes);
         assert_results_contain(
             &run_check(filename, testable),
