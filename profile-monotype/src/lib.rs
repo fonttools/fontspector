@@ -40,6 +40,7 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
                 ]),
             )
             .add_section("Monotype Checks")
+            .add_and_register_check(checks::monotype::filename)
             .add_and_register_check(checks::monotype::fstype)
             .with_configuration_defaults(
                 "monotype/OS2/fstype",
