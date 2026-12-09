@@ -6,7 +6,7 @@
 //! Table offset alignment (clearance ID 7).
 //! OpenType requires each table to begin on a 4-byte boundary in the file.
 
-use fontspector_checkapi::{prelude::*, testfont};
+use fontspector_checkapi::{prelude::*, testfont, FileTypeConvert};
 
 fn tag_display(tag: skrifa::Tag) -> String {
     String::from_utf8_lossy(&tag.into_bytes()).into_owned()
