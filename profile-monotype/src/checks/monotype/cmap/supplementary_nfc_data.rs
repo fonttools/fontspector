@@ -1,7 +1,3 @@
-// supplementary_nfc_data.rs
-//
-// Copyright © 2026 Monotype Imaging, Inc. All rights reserved
-//
 // Generated from fonttoolkit/data/unicode_data.py (supplementaryNFCDict).
 
 pub static SUPPLEMENTARY_NFC: &[(u32, &[u32])] = &[

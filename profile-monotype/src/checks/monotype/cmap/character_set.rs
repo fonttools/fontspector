@@ -1,8 +1,3 @@
-//
-// character_set.rs
-//
-// Copyright © 2026 Monotype Imaging, Inc. All rights reserved
-//
 //! Cmap character-set rules (clearance IDs 88–92).
 //! Logic aligned with FontSniffer (`check_privateUseArea`, `check_supplementaryNFC`,
 //! `check_supplementaryGlyphs`).
