@@ -1,9 +1,9 @@
 //
-// layout_feature_dependencies.rs
+// feature_dependencies.rs
 //
 // Copyright © 2026 Monotype Imaging, Inc. All rights reserved
 //
-//! OpenType layout feature dependencies (clearance IDs 204, 204b).
+//! GSUB feature dependencies (clearance IDs 204, 204b).
 //! Sniffer originally enforced subs → sinf; clearance 204b adds the reverse pairing.
 
 use fontspector_checkapi::{prelude::*, skip, testfont, FileTypeConvert};
@@ -14,7 +14,7 @@ fn gsub_has_feature_with_prefix(font: &fontspector_checkapi::TestFont<'_>, prefi
         .any(|(record, _)| record.feature_tag().to_string().starts_with(prefix))
 }
 
-fn layout_feature_dependency_statuses(font: &fontspector_checkapi::TestFont<'_>) -> Vec<Status> {
+fn feature_dependency_statuses(font: &fontspector_checkapi::TestFont<'_>) -> Vec<Status> {
     let has_subs = gsub_has_feature_with_prefix(font, "subs");
     let has_sinf = gsub_has_feature_with_prefix(font, "sinf");
     let mut out = Vec::new();
@@ -34,7 +34,7 @@ fn layout_feature_dependency_statuses(font: &fontspector_checkapi::TestFont<'_>)
 }
 
 #[check(
-    id = "monotype/layout_feature_dependencies",
+    id = "monotype/GSUB/feature_dependencies",
     rationale = "
         Subscript ('subs') and scientific inferiors ('sinf') are paired in Monotype clearance.
         If either feature is present in GSUB, the other should be present too. InDesign can
@@ -43,12 +43,12 @@ fn layout_feature_dependency_statuses(font: &fontspector_checkapi::TestFont<'_>)
     proposal = "https://github.com/Monotype/fontspector/issues/93",
     title = "Are dependent OpenType features present?"
 )]
-fn layout_feature_dependencies(t: &Testable, _context: &Context) -> CheckFnResult {
+fn feature_dependencies(t: &Testable, _context: &Context) -> CheckFnResult {
     let font = testfont!(t);
     if font.font().gsub().is_err() {
         skip!("no-gsub", "No GSUB table");
     }
-    return_result(layout_feature_dependency_statuses(&font))
+    return_result(feature_dependency_statuses(&font))
 }
 
 #[cfg(test)]
@@ -69,7 +69,7 @@ mod tests {
         types::Tag,
     };
 
-    use super::layout_feature_dependencies;
+    use super::feature_dependencies;
 
     fn set_gsub_features(t: &mut Testable, tags: &[&[u8; 4]]) {
         let f = TTF.from_testable(t).unwrap();
@@ -86,7 +86,7 @@ mod tests {
     #[test]
     fn pass_when_no_subs_feature() {
         assert_pass(&run_check(
-            layout_feature_dependencies,
+            feature_dependencies,
             test_able("mada/Mada-Regular.ttf"),
         ));
     }
@@ -95,7 +95,7 @@ mod tests {
     fn pass_when_subs_and_sinf_present() {
         let mut testable = test_able("mada/Mada-Regular.ttf");
         set_gsub_features(&mut testable, &[b"sinf", b"subs"]);
-        assert_pass(&run_check(layout_feature_dependencies, testable));
+        assert_pass(&run_check(feature_dependencies, testable));
     }
 
     #[test]
@@ -103,7 +103,7 @@ mod tests {
         let mut testable = test_able("mada/Mada-Regular.ttf");
         set_gsub_features(&mut testable, &[b"subs"]);
         assert_results_contain(
-            &run_check(layout_feature_dependencies, testable),
+            &run_check(feature_dependencies, testable),
             StatusCode::Warn,
             Some("subs-without-sinf".to_string()),
         );
@@ -114,7 +114,7 @@ mod tests {
         let mut testable = test_able("mada/Mada-Regular.ttf");
         set_gsub_features(&mut testable, &[b"sinf"]);
         assert_results_contain(
-            &run_check(layout_feature_dependencies, testable),
+            &run_check(feature_dependencies, testable),
             StatusCode::Warn,
             Some("sinf-without-subs".to_string()),
         );

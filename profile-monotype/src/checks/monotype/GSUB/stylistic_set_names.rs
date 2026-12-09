@@ -1,9 +1,9 @@
 //
-// layout_stylistic_set_names.rs
+// stylistic_set_names.rs
 //
 // Copyright © 2026 Monotype Imaging, Inc. All rights reserved
 //
-//! Stylistic-set friendly names (clearance IDs 206, 207).
+//! GSUB stylistic-set friendly names (clearance IDs 206, 207).
 //! List and logic aligned with `fonttoolkit/cli/FontSniffer.py` (`check_OTFeatures`)
 //! and `fonttoolkit/data/stylistic_set_names.py` (`friendlyStylisticSetNamesMT`).
 
@@ -406,7 +406,7 @@ fn evaluate_stylistic_set(
 }
 
 #[check(
-    id = "monotype/layout_stylistic_set_names",
+    id = "monotype/GSUB/stylistic_set_names",
     rationale = "
         Monotype uses a curated list of stylistic-set friendly names so designers see
         consistent labels across the library. Names that cite Alternate or Rounded
@@ -415,7 +415,7 @@ fn evaluate_stylistic_set(
     proposal = "https://github.com/Monotype/fontspector/issues/94",
     title = "Do stylistic set names follow the Monotype standard list?"
 )]
-fn layout_stylistic_set_names(t: &Testable, _context: &Context) -> CheckFnResult {
+fn stylistic_set_names(t: &Testable, _context: &Context) -> CheckFnResult {
     let font = testfont!(t);
     if font.font().gsub().is_err() {
         skip!("no-gsub", "No GSUB table");
