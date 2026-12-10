@@ -3,7 +3,7 @@ mod checks;
 use serde_json::json;
 use std::collections::HashMap;
 
-use fontspector_checkapi::{FontspectorError, ProfileBuilder, Registry};
+use fontspector_checkapi::{FontspectorError, Override, ProfileBuilder, Registry, StatusCode};
 use profile_fontwerk::checks as fw_checks;
 use profile_googlefonts::checks as gf_checks;
 use profile_microsoft::checks as ms_checks;
@@ -28,6 +28,8 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(ms_checks::microsoft::STAT_table_eliding_bit)
             .add_and_register_check(ms_checks::microsoft::fvar_STAT_axis_ranges)
             .add_and_register_check(ms_checks::microsoft::vertical_metrics)
+            .add_and_register_check(gf_checks::googlefonts::gasp)
+            .add_and_register_check(gf_checks::googlefonts::name::line_breaks)
             .include_profile("opentype")
             .with_configuration_defaults(
                 "opentype/family/unique_names",
@@ -51,12 +53,16 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
                 ]),
             )
             .add_and_register_check(checks::monotype::style_in_family_name)
+            .add_and_register_check(checks::monotype::mac_windows_match)
             .add_and_register_check(checks::monotype::recordings_and_subtables)
             .add_and_register_check(checks::monotype::bmp_has_cmap_format4_subtable)
+            .add_and_register_check(checks::monotype::required_codepoints)
             .add_and_register_check(checks::monotype::fvar_axis_names)
             .add_and_register_check(checks::monotype::axis_value_names)
             .add_and_register_check(checks::monotype::wrong_table_tags)
             .add_and_register_check(checks::monotype::unnecessary_tables)
+            .add_and_register_check(checks::monotype::DSIG)
+            .add_and_register_check(checks::monotype::gasp)
             .add_and_register_check(checks::monotype::fsselection_subfamily)
             .with_configuration_defaults(
                 "monotype/unnecessary_tables",
@@ -91,6 +97,17 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::feature_dependencies)
             .add_and_register_check(checks::monotype::stylistic_set_names)
             .include_profile("universal")
+            .exclude_check("soft_hyphen")
+            .exclude_check("dsig")
+            .exclude_check("os2_metrics_match_hhea")
+            .with_overrides(
+                "no_mac_entries",
+                vec![Override::new(
+                    "mac-names",
+                    StatusCode::Warn,
+                    "For Monotype, Mac name records are discouraged but not rejected; their values are validated by monotype/name/mac_windows_match.",
+                )],
+            )
             .with_configuration_defaults(
                 "universal/required_name_ids",
                 HashMap::from([
