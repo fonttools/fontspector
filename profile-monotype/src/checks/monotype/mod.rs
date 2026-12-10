@@ -19,7 +19,9 @@ pub use cmap::{bmp_has_cmap_format4_subtable, recordings_and_subtables, required
 pub use filename::filename;
 pub use gasp::gasp;
 pub use legacy_kern_table::legacy_kern_table;
-pub use name::{mac_windows_match, style_in_family_name};
+pub use name::{
+    copyright_year, mac_windows_match, style_in_family_name, style_name_conventions, version_format,
+};
 pub use table_alignment::table_alignment;
 pub use unnecessary_tables::unnecessary_tables;
 pub use vertical_metrics_sane::vertical_metrics_sane;

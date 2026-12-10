@@ -48,9 +48,7 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::fstype)
             .with_configuration_defaults(
                 "monotype/OS2/fstype",
-                HashMap::from([
-                    ("fstype_value".to_string(), json!(4))
-                ]),
+                HashMap::from([("fstype_value".to_string(), json!(4))]),
             )
             .add_and_register_check(checks::monotype::style_in_family_name)
             .add_and_register_check(checks::monotype::mac_windows_match)
@@ -79,14 +77,8 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
                         "unnecessary_cff_tables".to_string(),
                         json!(["gasp", "cvt ", "kern"]),
                     ),
-                    (
-                        "unnecessary_ttf_tables".to_string(),
-                        json!(["VORG"]),
-                    ),
-                    (
-                        "unnecessary_varfont_tables".to_string(),
-                        json!(["kern"]),
-                    ),
+                    ("unnecessary_ttf_tables".to_string(), json!(["VORG"])),
+                    ("unnecessary_varfont_tables".to_string(), json!(["kern"])),
                 ]),
             )
             // TODO: implement more Monotype-specific checks
@@ -110,34 +102,40 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             )
             .with_configuration_defaults(
                 "universal/required_name_ids",
-                HashMap::from([
-                    ("required_name_ids".to_string(), json!([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 25])),
-                ]),
+                HashMap::from([(
+                    "required_name_ids".to_string(),
+                    json!([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 25]),
+                )]),
             )
             .with_configuration_defaults(
                 "opentype/vendor_id",
-                HashMap::from([
-                    ("vendor_id".to_string(), json!("MONO"))
-                ]),
+                HashMap::from([("vendor_id".to_string(), json!("MONO"))]),
             )
             .with_configuration_defaults(
                 "valid_glyphnames",
-                HashMap::from([
-                    ("ALLOWED_SPECIAL_CHARS".to_string(), json!([".", "_", "-"]))
-                ]),
+                HashMap::from([("ALLOWED_SPECIAL_CHARS".to_string(), json!([".", "_", "-"]))]),
             )
-            .add_section("Selected Name Table Checks") 
+            .add_section("Selected Name Table Checks")
+            .add_and_register_check(checks::monotype::copyright_year)
+            .add_and_register_check(checks::monotype::style_name_conventions)
+            .add_and_register_check(checks::monotype::version_format)
             .add_and_register_check(fw_checks::fontwerk::name_entries)
             .add_and_register_check(fw_checks::fontwerk::name_consistency)
             .with_configuration_defaults(
                 "fontwerk/name_entries",
                 HashMap::from([
-                    ("COPYRIGHT_NOTICE".to_string(), json!(r"regex:Copyright \(c\) (\d{4}(-\d{4})?, )*\d{4}(-\d{4})? Monotype Imaging Inc\. All rights reserved\.")),
+                    (
+                        "COPYRIGHT_NOTICE".to_string(),
+                        json!(r"regex:Copyright \(c\) (\d{4}(-\d{4})?, )*\d{4}(-\d{4})? Monotype Imaging Inc\. All rights reserved\."),
+                    ),
                     ("MANUFACTURER".to_string(), json!("Monotype")),
                     ("VENDOR_URL".to_string(), json!("https://monotype.com")),
-                    ("LICENSE_DESCRIPTION".to_string(), json!("This font software is the property of Monotype Imaging Inc., or one of its affiliated entities (collectively, Monotype) and its use by you is covered under the terms of a license agreement. You have obtained this font software either directly from Monotype or together with software distributed by one of the licensees of Monotype. This software is a valuable asset of Monotype. Unless you have entered into a specific license agreement granting you additional rights, your use of this software is limited by the terms of the actual license agreement you have entered into with Monotype. You may not copy or distribute this software. If you have any questions concerning your rights you should review the license agreement you received with the software. You can learn more about Monotype by clicking here: www.monotype.com.")),
+                    (
+                        "LICENSE_DESCRIPTION".to_string(),
+                        json!("This font software is the property of Monotype Imaging Inc., or one of its affiliated entities (collectively, Monotype) and its use by you is covered under the terms of a license agreement. You have obtained this font software either directly from Monotype or together with software distributed by one of the licensees of Monotype. This software is a valuable asset of Monotype. Unless you have entered into a specific license agreement granting you additional rights, your use of this software is limited by the terms of the actual license agreement you have entered into with Monotype. You may not copy or distribute this software. If you have any questions concerning your rights you should review the license agreement you received with the software. You can learn more about Monotype by clicking here: www.monotype.com."),
+                    ),
                     ("LICENSE_URL".to_string(), json!("https://monotype.com")),
-                    ]),
+                ]),
             );
         builder.build("monotype", cr)
     }
