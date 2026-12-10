@@ -475,8 +475,11 @@ mod tests {
         let lower = HashSet::new();
         let statuses = evaluate_stylistic_set("ss01", "Not A Real Name", &exact, &lower);
         assert_eq!(statuses.len(), 1);
+        let Some(status) = statuses.first() else {
+            panic!("expected one status");
+        };
         assert_eq!(
-            statuses[0].code.as_deref(),
+            status.code.as_deref(),
             Some("nonstandard-stylistic-set-name")
         );
     }

@@ -96,6 +96,18 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::elided_fallback_name)
             .add_and_register_check(checks::monotype::feature_dependencies)
             .add_and_register_check(checks::monotype::stylistic_set_names)
+            .add_and_register_check(checks::monotype::advance_widths)
+            .with_configuration_defaults(
+                "monotype/hmtx/advance_widths",
+                HashMap::from([("tolerance".to_string(), json!(3))]),
+            )
+            .add_and_register_check(checks::monotype::space_widths)
+            .add_and_register_check(checks::monotype::composite_advance_widths)
+            .with_configuration_defaults(
+                "monotype/hmtx/composite_advance_widths",
+                HashMap::from([("tolerance".to_string(), json!(3))]),
+            )
+            .add_and_register_check(checks::monotype::underline_metrics)
             .include_profile("universal")
             .exclude_check("soft_hyphen")
             .exclude_check("dsig")
