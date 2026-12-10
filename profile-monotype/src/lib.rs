@@ -96,6 +96,18 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::elided_fallback_name)
             .add_and_register_check(checks::monotype::feature_dependencies)
             .add_and_register_check(checks::monotype::stylistic_set_names)
+            .add_and_register_check(checks::monotype::first_glyphs)
+            .add_and_register_check(checks::monotype::expected_composites)
+            .add_and_register_check(checks::monotype::empty_glyphs)
+            .add_and_register_check(checks::monotype::contour_integrity)
+            .add_and_register_check(checks::monotype::blue_zones)
+            .with_configuration_defaults(
+                "monotype/CFF/blue_zones",
+                HashMap::from([(
+                    "tolerance".to_string(),
+                    json!(checks::monotype::DEFAULT_BLUE_ZONE_TOLERANCE),
+                )]),
+            )
             .include_profile("universal")
             .exclude_check("soft_hyphen")
             .exclude_check("dsig")
