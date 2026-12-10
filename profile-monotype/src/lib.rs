@@ -42,6 +42,9 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
                 ]),
             )
             .add_section("Monotype Checks")
+            .add_and_register_check(checks::monotype::filename)
+            .add_and_register_check(checks::monotype::table_alignment)
+            .add_and_register_check(checks::monotype::legacy_kern_table)
             .add_and_register_check(checks::monotype::fstype)
             .with_configuration_defaults(
                 "monotype/OS2/fstype",
@@ -91,6 +94,8 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::weightclass)
             .add_and_register_check(checks::monotype::vertical_metrics_sane)
             .add_and_register_check(checks::monotype::elided_fallback_name)
+            .add_and_register_check(checks::monotype::feature_dependencies)
+            .add_and_register_check(checks::monotype::stylistic_set_names)
             .include_profile("universal")
             .exclude_check("soft_hyphen")
             .exclude_check("dsig")
