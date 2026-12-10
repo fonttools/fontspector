@@ -17,6 +17,8 @@ fontspector-checkapi = { path = "../fontspector-checkapi", features = [
 ], version = "1.10.2" }
 skrifa = { workspace = true }
 write-fonts = { workspace = true }
+kurbo = { workspace = true }
+linesweeper = "0.5.0"
 itertools = { workspace = true }
 serde_json = { workspace = true }
 regex = { workspace = true }

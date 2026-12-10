@@ -1636,6 +1636,8 @@ dependencies = [
  "fontspector-profile-googlefonts",
  "fontspector-profile-microsoft",
  "itertools 0.15.0",
+ "kurbo",
+ "linesweeper",
  "regex",
  "serde_json",
  "skrifa 0.50.0",
