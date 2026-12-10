@@ -20,7 +20,7 @@ use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 use super::{close_enough, tolerance_from_config};
 
 fn hmtx_advance_i32(font: &fontspector_checkapi::TestFont<'_>, gid: GlyphId) -> Option<i32> {
-    font.font().hmtx().ok()?.advance(gid).map(|w| i32::from(w))
+    font.font().hmtx().ok()?.advance(gid).map(i32::from)
 }
 
 /// CFF charstring width (font units), matching fonttoolkit `cffAdvance`.
@@ -52,8 +52,9 @@ fn advance_widths(t: &Testable, context: &Context) -> CheckFnResult {
         Err(status) => return return_result(vec![status]),
     };
     let font = testfont!(t);
-    skip!(font.font().hmtx().is_err(), "no-hmtx", "No hmtx table");
-    let hmtx = font.font().hmtx().expect("hmtx present after skip");
+    let Some(hmtx) = font.font().hmtx().ok() else {
+        skip!("no-hmtx", "No hmtx table");
+    };
     let charmap = font.font().charmap();
     let reverse: HashMap<GlyphId, u32> = charmap.mappings().map(|(cp, gid)| (gid, cp)).collect();
 

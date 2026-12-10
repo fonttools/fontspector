@@ -73,10 +73,10 @@ mod tests {
             configuration: HashMap::new(),
             ..Default::default()
         };
-        assert_eq!(
-            tolerance_from_config(&context, "monotype/hmtx/advance_widths").unwrap(),
-            DEFAULT_ADVANCE_WIDTH_TOLERANCE
-        );
+        match tolerance_from_config(&context, "monotype/hmtx/advance_widths") {
+            Ok(t) => assert_eq!(t, DEFAULT_ADVANCE_WIDTH_TOLERANCE),
+            Err(_) => panic!("expected Ok tolerance"),
+        }
     }
 
     #[test]
@@ -88,10 +88,10 @@ mod tests {
             )]),
             ..Default::default()
         };
-        assert_eq!(
-            tolerance_from_config(&context, "monotype/hmtx/advance_widths").unwrap(),
-            5
-        );
+        match tolerance_from_config(&context, "monotype/hmtx/advance_widths") {
+            Ok(t) => assert_eq!(t, 5),
+            Err(_) => panic!("expected Ok tolerance"),
+        }
     }
 
     #[test]

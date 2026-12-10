@@ -221,7 +221,7 @@ fn composite_advance_widths(t: &Testable, context: &Context) -> CheckFnResult {
                 continue;
             }
             let name = font.glyph_name_for_id_synthesise(gid);
-            if EXCEPTION_GLYPHS.iter().any(|ex| *ex == name) {
+            if EXCEPTION_GLYPHS.contains(&name.as_str()) {
                 continue;
             }
             let base_name = font.glyph_name_for_id_synthesise(base_gid);
@@ -244,7 +244,7 @@ fn composite_advance_widths(t: &Testable, context: &Context) -> CheckFnResult {
     let name_set: HashSet<&str> = name_to_gid.keys().map(String::as_str).collect();
 
     for (glyph_name, gid) in &name_to_gid {
-        if EXCEPTION_GLYPHS.iter().any(|ex| *ex == glyph_name.as_str()) {
+        if EXCEPTION_GLYPHS.contains(&glyph_name.as_str()) {
             continue;
         }
         let Some(base_name) = derive_accent_base_name(glyph_name, &name_set) else {

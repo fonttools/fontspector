@@ -20,8 +20,9 @@ use skrifa::raw::TableProvider;
 )]
 fn underline_metrics(t: &Testable, _context: &Context) -> CheckFnResult {
     let font = testfont!(t);
-    skip!(font.font().post().is_err(), "no-post", "No post table");
-    let post = font.font().post().expect("post present after skip");
+    let Some(post) = font.font().post().ok() else {
+        skip!("no-post", "No post table");
+    };
     let position = post.underline_position().to_i16();
     let thickness = post.underline_thickness().to_i16();
     let mut problems = vec![];

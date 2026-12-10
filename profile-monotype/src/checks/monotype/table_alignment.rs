@@ -67,10 +67,16 @@ mod tests {
         let num_tables = usize::from(f.table_directory().num_tables());
         for index in 0..num_tables {
             let record_start = TABLE_DIR_START + index * TABLE_RECORD_SIZE;
-            if font.contents[record_start..record_start + 4] == *tag {
+            let Some(record_tag) = font.contents.get(record_start..record_start + 4) else {
+                continue;
+            };
+            if record_tag == tag.as_slice() {
                 let offset_start = record_start + 8;
-                font.contents[offset_start..offset_start + 4]
-                    .copy_from_slice(&new_offset.to_be_bytes());
+                let Some(offset_bytes) = font.contents.get_mut(offset_start..offset_start + 4)
+                else {
+                    panic!("table directory record truncated");
+                };
+                offset_bytes.copy_from_slice(&new_offset.to_be_bytes());
                 return;
             }
         }
