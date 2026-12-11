@@ -64,6 +64,8 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::DSIG)
             .add_and_register_check(checks::monotype::gasp)
             .add_and_register_check(checks::monotype::fsselection_subfamily)
+            .add_and_register_check(checks::monotype::version)
+            .add_and_register_check(checks::monotype::char_fields)
             .with_configuration_defaults(
                 "monotype/unnecessary_tables",
                 HashMap::from([

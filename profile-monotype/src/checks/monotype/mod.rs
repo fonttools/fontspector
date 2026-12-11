@@ -26,5 +26,5 @@ pub use vertical_metrics_sane::vertical_metrics_sane;
 pub use wrong_table_tags::wrong_table_tags;
 pub use DSIG::DSIG;
 pub use GSUB::{feature_dependencies, stylistic_set_names};
-pub use OS2::{fsselection_subfamily, fstype, weightclass, widthclass};
+pub use OS2::{char_fields, fsselection_subfamily, fstype, version, weightclass, widthclass};
 pub use STAT::{axis_value_names, elided_fallback_name, fvar_axis_names};
