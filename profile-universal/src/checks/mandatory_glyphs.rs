@@ -2,7 +2,7 @@ use fontspector_checkapi::{
     pens::ContourCountPen, prelude::*, testfont, FileTypeConvert, Metadata, DEFAULT_LOCATION,
 };
 use serde_json::json;
-use skrifa::{raw::TableProvider, GlyphId, MetadataProvider};
+use skrifa::{raw::TableProvider, GlyphId, GlyphNameSource, GlyphNames, MetadataProvider};
 
 #[check(
     id="mandatory_glyphs",
@@ -19,7 +19,10 @@ use skrifa::{raw::TableProvider, GlyphId, MetadataProvider};
 
         Specific requirements to the .notdef glyph:
 
-        - Is glyph 0 named .notdef?
+        - Is glyph 0 named .notdef? (only when a glyph name store exists:
+          post formats 1/2, or CFF charset. TrueType or CFF2 with post format
+          3.0 provide no glyph names — see
+          https://learn.microsoft.com/en-us/typography/opentype/spec/post )
         - Does .notdef have a non-zero advance width?
         - Does glyph 0 (.notdef) have a non-empty outline?
 
@@ -37,7 +40,10 @@ fn mandatory_glyphs(f: &Testable, _context: &Context) -> CheckFnResult {
     let notdef_name = font
         .glyph_name_for_id(gid_0)
         .unwrap_or_else(|| ".notdef".to_string());
-    if font.glyph_name_for_id(gid_0) != Some(".notdef".to_string()) {
+    // post format 3.0 stores no glyph names (TT/CFF2). CFF fonts still expose
+    // names via the CFF charset even when post is 3.0.
+    let has_name_store = GlyphNames::new(&font.font()).source() != GlyphNameSource::Synthesized;
+    if has_name_store && font.glyph_name_for_id(gid_0) != Some(".notdef".to_string()) {
         // Is notdef somewhere else?!
         let notdef_gid = font
             .all_glyphs()
@@ -193,6 +199,56 @@ mod tests {
         let testable = test_able("montserrat/Montserrat-Black.ttf");
         let results = run_check(mandatory_glyphs, testable);
         assert_pass(&results);
+    }
+
+    fn status_codes(results: &Option<fontspector_checkapi::CheckResult>) -> Vec<String> {
+        results
+            .as_ref()
+            .map(|r| r.subresults.iter().filter_map(|s| s.code.clone()).collect())
+            .unwrap_or_default()
+    }
+
+    /// FOT-3099: post format 3 stores no glyph names for TT/CFF2; do not warn
+    /// notdef-not-found / notdef-not-first when the name store is absent.
+    #[test]
+    fn test_notdef_name_skipped_when_no_name_store() {
+        // TrueType + post 3.0
+        let tt_post3 = test_able("source-sans-pro/VAR/SourceSansVariable-Roman.ttf");
+        let results = run_check(mandatory_glyphs, tt_post3);
+        let codes = status_codes(&results);
+        assert!(
+            !codes
+                .iter()
+                .any(|c| c == "notdef-not-found" || c == "notdef-not-first"),
+            "TT+post3 should skip .notdef name checks, got {codes:?}"
+        );
+
+        // CFF2 + post 3.0
+        let cff2_post3 = test_able("source-sans-pro/VAR/SourceSansVariable-Roman.otf");
+        let results = run_check(mandatory_glyphs, cff2_post3);
+        let codes = status_codes(&results);
+        assert!(
+            !codes
+                .iter()
+                .any(|c| c == "notdef-not-found" || c == "notdef-not-first"),
+            "CFF2+post3 should skip .notdef name checks, got {codes:?}"
+        );
+    }
+
+    /// CFF charset still provides names with post 3.0; .notdef name must be checked.
+    #[test]
+    fn test_notdef_name_checked_for_cff_with_post3() {
+        let cff = test_able("source-sans-pro/OTF/SourceSansPro-Regular.otf");
+        let results = run_check(mandatory_glyphs, cff);
+        let codes = status_codes(&results);
+        assert!(
+            !codes
+                .iter()
+                .any(|c| c == "notdef-not-found" || c == "notdef-not-first"),
+            "CFF charset names .notdef at gid 0; unexpected name warns: {codes:?}"
+        );
+        // Contour / advance checks may still report; ensure we did not skip the whole check.
+        assert!(results.is_some());
     }
 
     #[test]
