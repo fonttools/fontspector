@@ -1576,7 +1576,7 @@ dependencies = [
  "google-fonts-glyphsets",
  "google-fonts-languages",
  "google-fonts-subsets",
- "harfrust",
+ "harfrust 0.16.2",
  "hashbrown 0.17.2",
  "image",
  "indexmap 2.14.2",
@@ -1609,7 +1609,7 @@ name = "fontspector-profile-iso15008"
 version = "1.0.11"
 dependencies = [
  "fontspector-checkapi",
- "harfrust",
+ "harfrust 0.16.2",
  "itertools 0.15.0",
  "kurbo",
  "skrifa 0.50.0",
@@ -1621,7 +1621,7 @@ name = "fontspector-profile-microsoft"
 version = "0.1.3"
 dependencies = [
  "fontspector-checkapi",
- "harfrust",
+ "harfrust 0.16.2",
  "regex",
  "skrifa 0.50.0",
  "write-fonts 0.56.0",
@@ -2120,6 +2120,19 @@ dependencies = [
  "once_cell",
  "read-fonts 0.43.3",
  "smallvec",
+]
+
+[[package]]
+name = "harfrust"
+version = "0.16.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d29463af2039b1bd7ccf60cb9f11fafbfe14b18ab6fb1790dab57aba456e155f"
+dependencies = [
+ "bitflags",
+ "bytemuck",
+ "read-fonts 0.47.0",
+ "smallvec",
+ "yoke",
 ]
 
 [[package]]
@@ -4665,7 +4678,7 @@ checksum = "afcf2841116ea6c3c6caadb1fbf245e689e52e5c7947c9d643797360fa743720"
 dependencies = [
  "ambassador",
  "google-fonts-languages",
- "harfrust",
+ "harfrust 0.13.3",
  "indexmap 2.14.2",
  "itertools 0.15.0",
  "log",
