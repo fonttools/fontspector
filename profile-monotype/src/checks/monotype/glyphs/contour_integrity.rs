@@ -83,11 +83,7 @@ fn contour_integrity(t: &Testable, context: &Context) -> CheckFnResult {
     for gid in f.all_glyphs() {
         let mut pen = BezGlyph::default();
         f.draw_glyph(gid, &mut pen, DEFAULT_LOCATION)?;
-        let subpaths: Vec<BezPath> = pen
-            .0
-            .iter()
-            .flat_map(closed_subpaths)
-            .collect();
+        let subpaths: Vec<BezPath> = pen.0.iter().flat_map(closed_subpaths).collect();
         if subpaths.is_empty() {
             continue;
         }
