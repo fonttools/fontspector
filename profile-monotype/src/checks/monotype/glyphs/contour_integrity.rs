@@ -86,7 +86,7 @@ fn contour_integrity(t: &Testable, context: &Context) -> CheckFnResult {
         let subpaths: Vec<BezPath> = pen
             .0
             .iter()
-            .flat_map(|contour| closed_subpaths(contour))
+            .flat_map(closed_subpaths)
             .collect();
         if subpaths.is_empty() {
             continue;
@@ -110,7 +110,10 @@ fn contour_integrity(t: &Testable, context: &Context) -> CheckFnResult {
             if !cross_contours {
                 'pairs: for i in 0..subpaths.len() {
                     for j in (i + 1)..subpaths.len() {
-                        if contours_overlap_in_area(&subpaths[i], &subpaths[j]).unwrap_or(false) {
+                        let (Some(a), Some(b)) = (subpaths.get(i), subpaths.get(j)) else {
+                            continue;
+                        };
+                        if contours_overlap_in_area(a, b).unwrap_or(false) {
                             cross_contours = true;
                             break 'pairs;
                         }
