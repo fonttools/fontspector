@@ -11,5 +11,8 @@ report*
 venv
 fontspector.toml
 
+# Local-only maintenance script (not shipped with the crate)
+profile-monotype/scripts/regen_foundry_entries_config.py
+
 .superpowers/
 **/superpowers/
