@@ -32,15 +32,15 @@ fn char_fields(t: &Testable, context: &Context) -> CheckFnResult {
     }
 
     let codepoints = f.codepoints(Some(context));
-    if codepoints.is_empty() {
+    let mut iter = codepoints.iter().copied();
+    let Some(first) = iter.next() else {
         return Err(FontspectorError::skip(
             "no-codepoints",
             "Cannot derive usFirstCharIndex / usLastCharIndex without cmap Unicode mappings.",
         ));
-    }
-
-    let min_code = codepoints.iter().min().copied().expect("non-empty");
-    let max_code = codepoints.iter().max().copied().expect("non-empty");
+    };
+    let (min_code, max_code) =
+        iter.fold((first, first), |(min, max), cp| (min.min(cp), max.max(cp)));
     let expected_first = clamped_index(min_code);
     let expected_last = clamped_index(max_code);
 
