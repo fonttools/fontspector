@@ -13,6 +13,7 @@ const TRADEMARK_KEY: &str = "trademark_nid_7";
 const MARK_PATTERN: &str = r"\S.*?";
 const OWNER_PATTERN: &str = r".+?";
 const MAX_REPORTED_CHARS: usize = 80;
+const TRADEMARK_PHRASES: [&str; 2] = ["trademark of", "の登録商標"];
 
 #[check(
     id = "monotype/name/foundry_entries",
@@ -216,6 +217,12 @@ fn parse_name_id_from_config_key(key: &str) -> Option<NameId> {
     Some(NameId::new(id))
 }
 
+fn has_trademark_phrase(entry: &str) -> bool {
+    TRADEMARK_PHRASES
+        .iter()
+        .any(|phrase| entry.to_lowercase().contains(phrase))
+}
+
 fn fail_code_for_config_key(key: &str) -> &'static str {
     if key.starts_with("copyright_nid_") {
         "bad-copyright-format"
@@ -300,8 +307,13 @@ impl Field {
             });
         }
         let entry = entries.iter().find(|entry| !self.is_match(entry))?;
+        let code = if self.key.starts_with("trademark_nid_") && has_trademark_phrase(entry) {
+            "unknown-trademark-owner"
+        } else {
+            fail_code_for_config_key(&self.key)
+        };
         Some(Failure {
-            code: fail_code_for_config_key(&self.key),
+            code,
             message: format!(
                 "Name ID {} '{}' does not match the configured value for '{}'.",
                 self.name_id.to_u16(),
@@ -553,6 +565,21 @@ mod tests {
         assert!(run(&testable, json!([monotype_rule()]))
             .iter()
             .all(|status| status.severity == StatusCode::Pass));
+    }
+
+    #[test]
+    fn test_unknown_trademark_owner_when_sentence_does_not_match() {
+        let mut testable = monotype_font();
+        set_name(
+            &mut testable,
+            7,
+            "Mada is a trademark of Monotype Imaging Inc., all over the world.",
+        );
+        assert_fail_code(
+            &testable,
+            json!([monotype_rule()]),
+            "unknown-trademark-owner",
+        );
     }
 
     #[test]
