@@ -11,7 +11,7 @@ use skrifa::raw::types::NameId;
 const CHECK_ID: &str = "monotype/name/foundry_entries";
 const TRADEMARK_KEY: &str = "trademark_nid_7";
 const MARK_PATTERN: &str = r"\S.*?";
-const ANY_OWNER_PATTERN: &str = r".+?";
+const OWNER_PATTERN: &str = r".+?";
 const MAX_REPORTED_CHARS: usize = 80;
 
 #[check(
@@ -24,9 +24,9 @@ const MAX_REPORTED_CHARS: usize = 80;
         fields are not mixed across rules.
 
         Trademark entries (name ID 7) are validated as one or more sentences
-        from the configured `trademark_sentences`, where `{owner}` must be one
-        of the rule's `trademark_owners`. The trademarked name itself (`{mark}`)
-        is not compared here.
+        from the configured `trademark_sentences`. The trademarked name
+        (`{mark}`) and the owner (`{owner}`) are placeholders and are not
+        compared here.
 
         The check is skipped unless rules are provided in the configuration.
     ",
@@ -88,7 +88,7 @@ impl Matcher {
 
 enum FieldCheck {
     Value(Matcher),
-    Trademark { owned: Regex, any_owner: Regex },
+    Trademark(Regex),
 }
 
 struct Field {
@@ -109,6 +109,11 @@ struct Failure {
 
 fn parse_rules(config: &Value, raw_rules: &[Value]) -> Result<Vec<Rule>, String> {
     let sentences = parse_trademark_sentences(config)?;
+    let trademark = if sentences.is_empty() {
+        None
+    } else {
+        Some(trademark_regex(&sentences)?)
+    };
     raw_rules
         .iter()
         .enumerate()
@@ -116,7 +121,7 @@ fn parse_rules(config: &Value, raw_rules: &[Value]) -> Result<Vec<Rule>, String>
             let map = raw
                 .as_object()
                 .ok_or_else(|| format!("Rule {index} must be a JSON object."))?;
-            parse_rule(map, &sentences).map_err(|e| format!("Rule {index}: {e}"))
+            parse_rule(map, trademark.as_ref()).map_err(|e| format!("Rule {index}: {e}"))
         })
         .collect()
 }
@@ -152,13 +157,12 @@ fn string_list(map: &Map<String, Value>, key: &str) -> Result<Vec<String>, Strin
         .ok_or_else(|| format!("'{key}' must be an array of strings."))
 }
 
-fn parse_rule(map: &Map<String, Value>, sentences: &[String]) -> Result<Rule, String> {
+fn parse_rule(map: &Map<String, Value>, trademark: Option<&Regex>) -> Result<Rule, String> {
     let optional = string_list(map, "optional")?;
-    let owners = string_list(map, "trademark_owners")?;
     let mut fields = vec![];
 
     for (key, value) in map {
-        if key == "optional" || key == "trademark_owners" {
+        if key == "optional" {
             continue;
         }
         let name_id = parse_name_id_from_config_key(key)
@@ -174,30 +178,11 @@ fn parse_rule(map: &Map<String, Value>, sentences: &[String]) -> Result<Rule, St
         });
     }
 
-    if !owners.is_empty() {
-        if map.contains_key(TRADEMARK_KEY) {
-            return Err(format!(
-                "Use either '{TRADEMARK_KEY}' or 'trademark_owners', not both."
-            ));
-        }
-        if sentences.is_empty() {
-            return Err("'trademark_owners' requires top-level 'trademark_sentences'.".into());
-        }
-        let owner_alternation = format!(
-            "(?:{})\\.?",
-            owners
-                .iter()
-                .map(|owner| regex::escape(owner.trim_end_matches('.')))
-                .collect::<Vec<_>>()
-                .join("|")
-        );
+    if let Some(trademark) = trademark.filter(|_| !map.contains_key(TRADEMARK_KEY)) {
         fields.push(Field {
             key: TRADEMARK_KEY.to_string(),
             name_id: NameId::new(7),
-            check: FieldCheck::Trademark {
-                owned: trademark_regex(sentences, &owner_alternation)?,
-                any_owner: trademark_regex(sentences, ANY_OWNER_PATTERN)?,
-            },
+            check: FieldCheck::Trademark(trademark.clone()),
             optional: optional.iter().any(|key| key == TRADEMARK_KEY),
         });
     }
@@ -210,14 +195,14 @@ fn parse_rule(map: &Map<String, Value>, sentences: &[String]) -> Result<Rule, St
 
 /// A record passes when it consists of one or more trademark sentences,
 /// optionally separated by whitespace or a colon.
-fn trademark_regex(sentences: &[String], owner_pattern: &str) -> Result<Regex, String> {
+fn trademark_regex(sentences: &[String]) -> Result<Regex, String> {
     let sentence = format!(
         "(?:{})",
         sentences
             .iter()
             .map(|s| s
                 .replace("{mark}", MARK_PATTERN)
-                .replace("{owner}", owner_pattern))
+                .replace("{owner}", OWNER_PATTERN))
             .collect::<Vec<_>>()
             .join("|")
     );
@@ -235,7 +220,7 @@ fn fail_code_for_config_key(key: &str) -> &'static str {
     if key.starts_with("copyright_nid_") {
         "bad-copyright-format"
     } else if key.starts_with("trademark_nid_") {
-        "unknown-trademark-owner"
+        "trademark-phrase-missing"
     } else if key.starts_with("manufacturer_nid_") {
         "unknown-manufacturer"
     } else if key.starts_with("url_vendor_nid_") {
@@ -306,7 +291,7 @@ impl Field {
         let entries = names.get(self.name_id);
         if entries.is_empty() {
             return (!self.optional).then(|| Failure {
-                code: self.missing_code(),
+                code: fail_code_for_config_key(&self.key),
                 message: format!(
                     "Name ID {} is missing but required for '{}'.",
                     self.name_id.to_u16(),
@@ -316,7 +301,7 @@ impl Field {
         }
         let entry = entries.iter().find(|entry| !self.is_match(entry))?;
         Some(Failure {
-            code: self.mismatch_code(entry),
+            code: fail_code_for_config_key(&self.key),
             message: format!(
                 "Name ID {} '{}' does not match the configured value for '{}'.",
                 self.name_id.to_u16(),
@@ -329,23 +314,7 @@ impl Field {
     fn is_match(&self, entry: &str) -> bool {
         match &self.check {
             FieldCheck::Value(matcher) => matcher.is_match(entry),
-            FieldCheck::Trademark { owned, .. } => owned.is_match(entry),
-        }
-    }
-
-    fn missing_code(&self) -> &'static str {
-        match self.check {
-            FieldCheck::Trademark { .. } => "trademark-phrase-missing",
-            FieldCheck::Value(_) => fail_code_for_config_key(&self.key),
-        }
-    }
-
-    fn mismatch_code(&self, entry: &str) -> &'static str {
-        match &self.check {
-            FieldCheck::Trademark { any_owner, .. } if !any_owner.is_match(entry) => {
-                "trademark-phrase-missing"
-            }
-            _ => fail_code_for_config_key(&self.key),
+            FieldCheck::Trademark(sentences) => sentences.is_match(entry),
         }
     }
 
@@ -436,7 +405,6 @@ mod tests {
     fn monotype_rule() -> serde_json::Value {
         json!({
             "manufacturer_nid_8": MANUFACTURER,
-            "trademark_owners": ["Monotype Imaging Inc.", "MyFonts Inc."],
             "url_vendor_nid_11": r"regex:^https?://(?:www\.)?monotype\.com/?$",
             "url_designer_nid_12": r"regex:^https?://(?:www\.)?monotype\.com/?$",
             "url_license_nid_14": MADA_LICENSE_URL,
@@ -575,18 +543,16 @@ mod tests {
     }
 
     #[test]
-    fn test_unknown_trademark_owner() {
+    fn test_any_trademark_owner_is_accepted() {
         let mut testable = monotype_font();
         set_name(
             &mut testable,
             7,
             "Mada is a trademark of Some Other Foundry and may be registered in certain jurisdictions.",
         );
-        assert_fail_code(
-            &testable,
-            json!([monotype_rule()]),
-            "unknown-trademark-owner",
-        );
+        assert!(run(&testable, json!([monotype_rule()]))
+            .iter()
+            .all(|status| status.severity == StatusCode::Pass));
     }
 
     #[test]
@@ -664,18 +630,15 @@ mod tests {
     }
 
     #[test]
-    fn test_invalid_config_owners_without_sentences() {
-        let testable = monotype_font();
+    fn test_trademark_not_checked_without_sentences() {
+        let mut testable = monotype_font();
+        set_name(&mut testable, 7, "Not a trademark notice");
         let results = run_check_with_config(
             foundry_entries,
             TestableType::Single(&testable),
             config_with_rules(json!([monotype_rule()])),
         );
-        assert_results_contain(
-            &results,
-            StatusCode::Fail,
-            Some("invalid-config".to_string()),
-        );
+        assert_pass(&results);
     }
 
     #[test]
