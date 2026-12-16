@@ -254,10 +254,9 @@ impl TrademarkCheck {
                 let Some(captures) = sentence.captures(rest) else {
                     continue;
                 };
-                if captures.get(0).is_none_or(|m| m.start() != 0) {
+                let Some(whole) = captures.get(0).filter(|m| m.start() == 0) else {
                     continue;
-                }
-                let whole = captures.get(0).unwrap();
+                };
                 let owner = captures
                     .name("owner")
                     .map(|m| m.as_str())
