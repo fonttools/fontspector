@@ -20,6 +20,7 @@ write-fonts = { workspace = true }
 itertools = { workspace = true }
 serde_json = { workspace = true }
 regex = { workspace = true }
+unicode_names2 = { workspace = true }
 profile-googlefonts = { path = "../profile-googlefonts", version = "1.10.4", package = "fontspector-profile-googlefonts" }
 profile-fontwerk = { path = "../profile-fontwerk", version = "1.3.7", package = "fontspector-profile-fontwerk" }
 profile-microsoft = { path = "../profile-microsoft", version = "^0.1.3", package = "fontspector-profile-microsoft" }

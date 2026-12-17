@@ -15,7 +15,9 @@ mod unnecessary_tables;
 mod vertical_metrics_sane;
 mod wrong_table_tags;
 
-pub use cmap::{bmp_has_cmap_format4_subtable, recordings_and_subtables, required_codepoints};
+pub use cmap::{
+    bmp_has_cmap_format4_subtable, character_set, recordings_and_subtables, required_codepoints,
+};
 pub use filename::filename;
 pub use gasp::gasp;
 pub use legacy_kern_table::legacy_kern_table;

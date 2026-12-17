@@ -56,6 +56,7 @@ impl fontspector_checkapi::ProfileProvider for Monotype {
             .add_and_register_check(checks::monotype::mac_windows_match)
             .add_and_register_check(checks::monotype::recordings_and_subtables)
             .add_and_register_check(checks::monotype::bmp_has_cmap_format4_subtable)
+            .add_and_register_check(checks::monotype::character_set)
             .add_and_register_check(checks::monotype::required_codepoints)
             .add_and_register_check(checks::monotype::fvar_axis_names)
             .add_and_register_check(checks::monotype::axis_value_names)
