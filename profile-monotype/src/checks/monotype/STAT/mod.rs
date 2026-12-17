@@ -1,7 +1,20 @@
+mod axis_names_registered;
+mod axis_order;
+mod axis_value_formats;
 mod axis_value_names;
+mod axis_value_ranges;
 mod elided_fallback_name;
+mod flags;
 mod fvar_axis_names;
+mod style_names;
+mod version;
 
+pub use axis_names_registered::axis_names_registered;
+pub use axis_order::axis_order;
+pub use axis_value_formats::axis_value_formats;
 pub use axis_value_names::axis_value_names;
+pub use axis_value_ranges::axis_value_ranges;
 pub use elided_fallback_name::elided_fallback_name;
+pub use flags::flags;
 pub use fvar_axis_names::fvar_axis_names;
+pub use version::version;
