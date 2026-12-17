@@ -1,5 +1,5 @@
 use fontspector_checkapi::{prelude::*, skip, testfont, FileTypeConvert};
-use skrifa::raw::TableProvider;
+use skrifa::raw::{ps::cff::CffFontRef, types::Tag, TableProvider};
 
 #[check(
     id = "opentype/hmtx_cff_num_glyphs",
@@ -26,15 +26,22 @@ fn hmtx_cff_num_glyphs(t: &Testable, _context: &Context) -> CheckFnResult {
     );
 
     let number_of_h_metrics = font.font().hmtx()?.h_metrics().len();
-    let charset = font.font().cff()?.charset(0);
-    let cff_num_glyphs = if let Some(charset) = charset {
-        charset.num_glyphs()
-    } else {
+    // The glyph count is the number of entries in the CharStrings INDEX. We do not use the
+    // charset for this: `Cff::charset()` returns None for CID-keyed fonts and for fonts
+    // without a charset operator, both of which are valid CFF fonts.
+    let Some(cff_data) = font.font().table_data(Tag::new(b"CFF ")) else {
         return Ok(Status::just_one_fail(
-            "reading-cff-charset-failed",
-            "Failed to read the charset of the CFF table. Please inspect the CFF table for correctness.",
+            "reading-cff-charstrings-failed",
+            "Failed to read the CFF table. Please inspect the CFF table for correctness.",
         ));
     };
+    let Ok(cff) = CffFontRef::new_cff(cff_data.as_bytes(), 0, None) else {
+        return Ok(Status::just_one_fail(
+            "reading-cff-charstrings-failed",
+            "Failed to read the CharStrings of the CFF table. Please inspect the CFF table for correctness.",
+        ));
+    };
+    let cff_num_glyphs = cff.num_glyphs();
 
     if number_of_h_metrics != cff_num_glyphs as usize {
         return Ok(Status::just_one_fail(
@@ -73,6 +80,33 @@ mod tests {
         let testable = test_able("source-sans-pro/OTF/SourceSansPro-Regular.otf");
         let result = run_check(hmtx_cff_num_glyphs, testable);
         assert_pass(&result);
+    }
+
+    #[test]
+    fn test_hmtx_cff_num_glyphs_cid_keyed_pass() {
+        // CID-keyed CFF fonts have no readable charset, so the glyph count must come from
+        // the CharStrings INDEX instead.
+        let testable = test_able("cid-keyed/TestCID-Regular.otf");
+        let result = run_check(hmtx_cff_num_glyphs, testable);
+        assert_pass(&result);
+    }
+
+    #[test]
+    fn test_hmtx_cff_num_glyphs_cid_keyed_fail() {
+        let mut testable = test_able("cid-keyed/TestCID-Regular.otf");
+        let f = fontspector_checkapi::prelude::TTF
+            .from_testable(&testable)
+            .unwrap();
+
+        let hmtx: Hmtx = Hmtx::default(); // empty 'hmtx' table to trigger mismatch
+        testable.set(f.rebuild_with_new_table(&hmtx).unwrap());
+
+        let results = run_check(hmtx_cff_num_glyphs, testable);
+        assert_results_contain(
+            &results,
+            StatusCode::Fail,
+            Some("mismatch-number-of-glyphs-hmtx-cff".to_string()),
+        );
     }
 
     #[test]
