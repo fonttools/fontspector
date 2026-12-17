@@ -21,7 +21,7 @@ pub use cmap::{
 pub use filename::filename;
 pub use gasp::gasp;
 pub use legacy_kern_table::legacy_kern_table;
-pub use name::{mac_windows_match, style_in_family_name};
+pub use name::{foundry_entries, mac_windows_match, style_in_family_name};
 pub use table_alignment::table_alignment;
 pub use unnecessary_tables::unnecessary_tables;
 pub use vertical_metrics_sane::vertical_metrics_sane;
