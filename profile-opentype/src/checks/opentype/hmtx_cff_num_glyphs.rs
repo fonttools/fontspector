@@ -86,14 +86,14 @@ mod tests {
     fn test_hmtx_cff_num_glyphs_cid_keyed_pass() {
         // CID-keyed CFF fonts have no readable charset, so the glyph count must come from
         // the CharStrings INDEX instead.
-        let testable = test_able("cid-keyed/SourceSansPro-Regular-CID.otf");
+        let testable = test_able("cid-keyed/TestCID-Regular.otf");
         let result = run_check(hmtx_cff_num_glyphs, testable);
         assert_pass(&result);
     }
 
     #[test]
     fn test_hmtx_cff_num_glyphs_cid_keyed_fail() {
-        let mut testable = test_able("cid-keyed/SourceSansPro-Regular-CID.otf");
+        let mut testable = test_able("cid-keyed/TestCID-Regular.otf");
         let f = fontspector_checkapi::prelude::TTF
             .from_testable(&testable)
             .unwrap();
