@@ -2,7 +2,7 @@ use fontspector_checkapi::{
     pens::ContourCountPen, prelude::*, testfont, FileTypeConvert, Metadata, DEFAULT_LOCATION,
 };
 use serde_json::json;
-use skrifa::{raw::TableProvider, GlyphId, MetadataProvider};
+use skrifa::{raw::TableProvider, GlyphId, GlyphNameSource, GlyphNames, MetadataProvider};
 
 #[check(
     id="mandatory_glyphs",
@@ -19,7 +19,10 @@ use skrifa::{raw::TableProvider, GlyphId, MetadataProvider};
 
         Specific requirements to the .notdef glyph:
 
-        - Is glyph 0 named .notdef?
+        - Is glyph 0 named .notdef? (only when a glyph name store exists:
+          post formats 1/2, or CFF charset. TrueType or CFF2 with post format
+          3.0 provide no glyph names — see
+          https://learn.microsoft.com/en-us/typography/opentype/spec/post )
         - Does .notdef have a non-zero advance width?
         - Does glyph 0 (.notdef) have a non-empty outline?
 
@@ -34,14 +37,25 @@ fn mandatory_glyphs(f: &Testable, _context: &Context) -> CheckFnResult {
     let font = testfont!(f);
     let mut problems = vec![];
     let gid_0 = GlyphId::new(0);
-    let notdef_name = font
-        .glyph_name_for_id(gid_0)
-        .unwrap_or_else(|| ".notdef".to_string());
-    if font.glyph_name_for_id(gid_0) != Some(".notdef".to_string()) {
+    // post format 3.0 stores no glyph names (TT/CFF2). CFF fonts still expose
+    // names via the CFF charset even when post is 3.0.
+    let glyph_names = GlyphNames::new(&font.font());
+    let has_name_store = glyph_names.source() != GlyphNameSource::Synthesized;
+    let stored_name_at = |gid: GlyphId| {
+        glyph_names.get(gid).and_then(|name| {
+            if name.is_synthesized() {
+                None
+            } else {
+                Some(name.as_str().to_string())
+            }
+        })
+    };
+    let notdef_name = stored_name_at(gid_0).unwrap_or_else(|| ".notdef".to_string());
+    if has_name_store && stored_name_at(gid_0) != Some(".notdef".to_string()) {
         // Is notdef somewhere else?!
         let notdef_gid = font
             .all_glyphs()
-            .find(|g| font.glyph_name_for_id(*g) == Some(".notdef".to_string()));
+            .find(|g| stored_name_at(*g) == Some(".notdef".to_string()));
         if let Some(notdef_gid) = notdef_gid {
             let message = "The '.notdef' glyph should be the font's first glyph.";
             let mut status = Status::warn("notdef-not-first", message);
@@ -185,14 +199,104 @@ mod tests {
         },
         FileTypeConvert, StatusCode,
     };
-    use skrifa::raw::TableProvider;
-    use write_fonts::{from_obj::ToOwnedTable, tables::hmtx::Hmtx, types::GlyphId};
+    use skrifa::{raw::TableProvider, GlyphId as SkrifaGlyphId, GlyphNameSource, GlyphNames};
+    use write_fonts::{
+        from_obj::ToOwnedTable,
+        tables::{hmtx::Hmtx, post::Post},
+        types::GlyphId,
+    };
 
     #[test]
     fn test_mandatory_glyphs_pass() {
         let testable = test_able("montserrat/Montserrat-Black.ttf");
         let results = run_check(mandatory_glyphs, testable);
         assert_pass(&results);
+    }
+
+    fn status_codes(results: &Option<fontspector_checkapi::CheckResult>) -> Vec<String> {
+        results
+            .as_ref()
+            .map(|r| r.subresults.iter().filter_map(|s| s.code.clone()).collect())
+            .unwrap_or_default()
+    }
+
+    /// FOT-3099: post format 3 stores no glyph names for TT/CFF2; do not warn
+    /// notdef-not-found / notdef-not-first when the name store is absent.
+    #[test]
+    fn test_notdef_name_skipped_when_no_name_store() {
+        // TrueType + post 3.0
+        let tt_post3 = test_able("source-sans-pro/VAR/SourceSansVariable-Roman.ttf");
+        let results = run_check(mandatory_glyphs, tt_post3);
+        let codes = status_codes(&results);
+        assert!(
+            !codes
+                .iter()
+                .any(|c| c == "notdef-not-found" || c == "notdef-not-first"),
+            "TT+post3 should skip .notdef name checks, got {codes:?}"
+        );
+
+        // CFF2 + post 3.0
+        let cff2_post3 = test_able("source-sans-pro/VAR/SourceSansVariable-Roman.otf");
+        let results = run_check(mandatory_glyphs, cff2_post3);
+        let codes = status_codes(&results);
+        assert!(
+            !codes
+                .iter()
+                .any(|c| c == "notdef-not-found" || c == "notdef-not-first"),
+            "CFF2+post3 should skip .notdef name checks, got {codes:?}"
+        );
+    }
+
+    /// CFF charset still provides names with post 3.0; .notdef name must be checked.
+    #[test]
+    fn test_notdef_name_checked_for_cff_with_post3() {
+        let testable = test_able("source-sans-pro/OTF/SourceSansPro-Regular.otf");
+        let font = fontspector_checkapi::prelude::TTF
+            .from_testable(&testable)
+            .unwrap();
+        assert_eq!(
+            GlyphNames::new(&font.font()).source(),
+            GlyphNameSource::Cff,
+            "fixture must expose CFF charset names"
+        );
+        let results = run_check(mandatory_glyphs, testable);
+        let codes = status_codes(&results);
+        assert!(
+            !codes
+                .iter()
+                .any(|c| c == "notdef-not-found" || c == "notdef-not-first"),
+            "CFF charset names .notdef at gid 0; unexpected name warns: {codes:?}"
+        );
+        assert_ne!(
+            results.as_ref().unwrap().worst_status(),
+            StatusCode::Skip,
+            "check must not skip entirely for CFF + post 3"
+        );
+    }
+
+    /// When a name store exists, missing or misplaced `.notdef` still warns.
+    #[test]
+    fn test_notdef_name_warns_when_name_store_present() {
+        // post 2.0 TT — also covered in `test_subset_blank_and_missing_notdef`.
+        let missing = test_able("montserrat/Montserrat-Black-no-notdef.ttf");
+        let results = run_check(mandatory_glyphs, missing);
+        assert_results_contain(&results, StatusCode::Warn, Some("notdef-not-found".into()));
+
+        // post 2.0 TT — `.notdef` named on a non-zero GID.
+        let mut testable = test_able("montserrat/Montserrat-Black.ttf");
+        let f = fontspector_checkapi::prelude::TTF
+            .from_testable(&testable)
+            .unwrap();
+        let num_glyphs: u32 = f.font().maxp().unwrap().num_glyphs().into();
+        let mut names: Vec<String> = (0..num_glyphs)
+            .map(|i| f.glyph_name_for_id_synthesise(SkrifaGlyphId::new(i)))
+            .collect();
+        names[0] = "space".to_string();
+        names[1] = ".notdef".to_string();
+        let new_post = Post::new_v2(names.iter().map(String::as_str));
+        testable.set(f.rebuild_with_new_table(&new_post).unwrap());
+        let results = run_check(mandatory_glyphs, testable);
+        assert_results_contain(&results, StatusCode::Warn, Some("notdef-not-first".into()));
     }
 
     #[test]
@@ -221,10 +325,17 @@ mod tests {
             "The '.notdef' glyph should contain a drawing, but it is blank.",
         );
 
+        // post 2.0 with glyph names: exercises name-store path (FOT-3099 negative).
         let missing = test_able("montserrat/Montserrat-Black-no-notdef.ttf");
         let results = run_check(mandatory_glyphs, missing);
         assert_results_contain(&results, StatusCode::Warn, Some("notdef-not-found".into()));
         assert_messages_contain(&results, "Font should contain the '.notdef' glyph.");
+        assert!(
+            !status_codes(&results)
+                .iter()
+                .any(|c| c == "notdef-not-first"),
+            "fixture should trigger notdef-not-found, not notdef-not-first"
+        );
     }
 
     #[test]

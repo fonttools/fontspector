@@ -37,11 +37,12 @@ fn tag_string(tag: &[u8; 4]) -> String {
         silently missing.
 
         This check uses an explicit list of known OpenType tags plus a small
-        bad-alias list (no fuzzy / Levenshtein matching). Legitimate private or
-        vendor tags that are not near-matches of known tags are ignored.
+        bad-alias list (no fuzzy / Levenshtein matching). Misspellings and
+        case mismatches FAIL; other unknown tags WARN as unregistered.
     ",
     proposal = "https://github.com/Monotype/fontspector/issues/39",
-    title = "Is the font free of misspelled standard tags (e.g. cvt_ instead of cvt)?"
+    proposal = "https://github.com/Monotype/fontspector/issues/92",
+    title = "Is the font free of misspelled or unregistered table tags?"
 )]
 fn wrong_table_tags(t: &Testable, _context: &Context) -> CheckFnResult {
     let f = testfont!(t);
@@ -78,7 +79,16 @@ fn wrong_table_tags(t: &Testable, _context: &Context) -> CheckFnResult {
                     tag_string(canonical)
                 ),
             ));
+            continue;
         }
+
+        problems.push(Status::warn(
+            "unregistered-table-tag",
+            &format!(
+                "Table tag '{}' is not a registered or documented OpenType table.",
+                tag_string(&bytes)
+            ),
+        ));
     }
 
     return_result(problems)
@@ -126,11 +136,15 @@ mod tests {
     }
 
     #[test]
-    fn test_wrong_table_tags_pass_private_vendor_tag() {
+    fn test_wrong_table_tags_warn_unregistered_vendor_tag() {
         let mut testable = test_able("mada/Mada-Regular.ttf");
-        // Legitimate private tag, not a near-match of a known standard tag.
+        // Private/vendor tag not on the registered OpenType allow-list.
         add_table(&mut testable, b"LINO");
         let results = run_check(wrong_table_tags, testable);
-        assert_pass(&results);
+        assert_results_contain(
+            &results,
+            StatusCode::Warn,
+            Some("unregistered-table-tag".to_string()),
+        );
     }
 }
