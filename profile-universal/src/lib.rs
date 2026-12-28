@@ -50,6 +50,7 @@ impl fontspector_checkapi::ProfileProvider for Universal {
             .add_and_register_check(checks::fvar_name_entries)
             .add_and_register_check(checks::gpos7)
             .add_and_register_check(checks::gpos_kerning_info)
+            .add_and_register_check(checks::greek_ano_teleia)
             .add_and_register_check(checks::hinting_impact)
             .add_and_register_check(checks::integer_ppem_if_hinted);
 
