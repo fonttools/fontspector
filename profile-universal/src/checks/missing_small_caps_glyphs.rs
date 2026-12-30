@@ -10,6 +10,10 @@ use skrifa::{
 };
 use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 
+/// A lowercase letter for Unicode, but a symbol which has no small cap form.
+/// The Greek letter mu is U+03BC.
+const MICRO_SIGN: char = '\u{00B5}';
+
 #[check(
     id = "missing_small_caps_glyphs",
     rationale = "
@@ -60,7 +64,7 @@ fn missing_small_caps_glyphs(t: &Testable, context: &Context) -> CheckFnResult {
             .mappings()
             .filter_map(|(c, g)| {
                 char::from_u32(c).and_then(|c| {
-                    if c.general_category() == *category {
+                    if c.general_category() == *category && c != MICRO_SIGN {
                         Some(g)
                     } else {
                         None
@@ -119,4 +123,30 @@ fn remove_lhs_glyphs(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use super::missing_small_caps_glyphs;
+    use fontspector_checkapi::codetesting::{
+        assert_messages_contain, assert_messages_dont_contain, deencode_glyph, remap_glyph,
+        run_check, test_able,
+    };
+
+    #[test]
+    fn test_micro_sign_needs_no_small_cap() {
+        // uni03BC takes no part in the smcp feature of this font.
+        let mut testable = test_able("playfair/Playfair-Italic[opsz,wdth,wght].ttf");
+        remap_glyph(&mut testable, 0x00B5, "uni03BC").unwrap();
+        let result = run_check(missing_small_caps_glyphs, testable.clone());
+        assert_messages_contain(&result, "* uni03BC");
+
+        // Without the Greek letter, the glyph is only used for the micro sign.
+        deencode_glyph(&mut testable, 0x03BC).unwrap();
+        let result = run_check(missing_small_caps_glyphs, testable);
+        assert_messages_dont_contain(&result, "* uni03BC");
+        assert_messages_contain(&result, "* pi");
+    }
 }
