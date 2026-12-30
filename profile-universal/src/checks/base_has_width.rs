@@ -30,6 +30,10 @@ const ZERO_WIDTH_CHARS: &[(u32, &str)] = &[
     (0xFFFE, "<noncharacter-FFFE>"),
 ];
 
+fn is_private_use(codepoint: u32) -> bool {
+    char::from_u32(codepoint).is_some_and(|c| c.general_category() == GeneralCategory::PrivateUse)
+}
+
 fn is_expected_zero_width(codepoint: u32) -> bool {
     ZERO_WIDTH_CHARS.iter().any(|(cp, _)| *cp == codepoint)
 }
@@ -42,6 +46,9 @@ fn is_expected_zero_width(codepoint: u32) -> bool {
         and zero-width spaces) are expected to have zero advance width.
         If they have a non-zero width, they may cause unexpected spacing
         in text layout.
+
+        Private Use Area codepoints are ignored, as there is no way to know
+        whether they are meant to have width.
     ",
     proposal = "Rod on chat",
     proposal = "https://github.com/fonttools/fontspector/issues/518",
@@ -56,6 +63,9 @@ fn base_has_width(f: &Testable, context: &Context) -> CheckFnResult {
         .font()
         .charmap()
         .mappings()
+        // Dropped here and not in the loop below, so that a glyph which also has
+        // a regular codepoint is still checked.
+        .filter(|(c, _)| !is_private_use(*c))
         .map(|(c, g)| (g, c))
         .collect();
 
@@ -127,7 +137,11 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, remap_glyph, run_check, test_able},
+        codetesting::{
+            assert_messages_contain, assert_messages_dont_contain, assert_pass,
+            assert_results_contain, deencode_glyph, remap_glyph, run_check, set_all_advance_widths,
+            test_able,
+        },
         StatusCode,
     };
 
@@ -152,5 +166,24 @@ mod tests {
             StatusCode::Warn,
             Some("non-zero-advance".to_string()),
         );
+    }
+
+    #[test]
+    fn test_zero_width_private_use_glyph() {
+        // Every glyph has zero width, and "a" is also encoded in the Private Use Area.
+        let mut testable = test_able("nunito/Nunito-Regular.ttf");
+        set_all_advance_widths(&mut testable, 0).unwrap();
+        for codepoint in [0xE000, 0xF0000] {
+            remap_glyph(&mut testable, codepoint, "a").unwrap();
+        }
+        let result = run_check(base_has_width, testable.clone());
+        assert_messages_contain(&result, "* a (");
+        assert_messages_contain(&result, "* b (");
+
+        // Without U+0061, "a" is only encoded in the Private Use Area.
+        deencode_glyph(&mut testable, 0x61).unwrap();
+        let result = run_check(base_has_width, testable);
+        assert_messages_dont_contain(&result, "* a (");
+        assert_messages_contain(&result, "* b (");
     }
 }
