@@ -80,13 +80,6 @@ fn varfont_duplexed_axis_reflow(t: &Testable, context: &Context) -> CheckFnResul
                     };
                     let hadvance_point = point_count + 1;
 
-                    let position = tuple
-                        .peak()
-                        .values()
-                        .iter()
-                        .zip(f.font().axes().iter().map(|ax| ax.tag()))
-                        .map(|(value, axis)| format!("{}={}", axis, value.get().to_f32()))
-                        .join(", ");
                     let points = tuple.deltas().collect::<Vec<_>>();
                     // println!("Points: {:?}", points);
                     // println!("Looking for position: {}", hadvance_point);
@@ -95,6 +88,17 @@ fn varfont_duplexed_axis_reflow(t: &Testable, context: &Context) -> CheckFnResul
                         .find(|p| p.position == hadvance_point as u16)
                         .map(|p| p.x_delta);
                     if advance_delta.is_some() && advance_delta != Some(0) {
+                        let peak: Vec<f32> = tuple
+                            .peak()
+                            .values()
+                            .iter()
+                            .map(|value| value.get().to_f32())
+                            .collect();
+                        let position = f
+                            .denormalize_location(&peak)?
+                            .iter()
+                            .map(|setting| format!("{}={}", setting.selector, setting.value))
+                            .join(", ");
                         for axis in duplex_axis_is_affected {
                             #[allow(clippy::unwrap_used)] // We know the axis exists
                             let axis_tag = f.font().axes().get(*axis).unwrap().tag().to_string();
@@ -364,7 +368,9 @@ fn grovel_item_variation_store(
 mod tests {
     use super::varfont_duplexed_axis_reflow;
     use fontspector_checkapi::{
-        codetesting::{assert_pass, assert_results_contain, run_check, test_able},
+        codetesting::{
+            assert_messages_contain, assert_pass, assert_results_contain, run_check, test_able,
+        },
         StatusCode,
     };
 
@@ -377,6 +383,15 @@ mod tests {
             StatusCode::Fail,
             Some("grad-causes-reflow".to_string()),
         );
+    }
+
+    #[test]
+    fn test_duplexed_axis_reflow_user_coordinates() {
+        // The GRAD axis of this font goes from -50 to 200.
+        let testable = test_able("BadGrades/BadGrades-VF.ttf");
+        let results = run_check(varfont_duplexed_axis_reflow, testable);
+        assert_messages_contain(&results, "uni0031 at position GRAD=200");
+        assert_messages_contain(&results, "uni0031 at position GRAD=-50");
     }
 
     #[test]
