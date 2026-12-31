@@ -14,6 +14,11 @@ use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 /// The Greek letter mu is U+03BC.
 const MICRO_SIGN: char = '\u{00B5}';
 
+/// The Letterlike Symbols block, except for the letter turned F.
+fn is_letterlike_symbol(c: char) -> bool {
+    matches!(c, '\u{2100}'..='\u{214F}') && !matches!(c, '\u{2132}' | '\u{214E}')
+}
+
 #[check(
     id = "missing_small_caps_glyphs",
     rationale = "
@@ -64,7 +69,10 @@ fn missing_small_caps_glyphs(t: &Testable, context: &Context) -> CheckFnResult {
             .mappings()
             .filter_map(|(c, g)| {
                 char::from_u32(c).and_then(|c| {
-                    if c.general_category() == *category && c != MICRO_SIGN {
+                    if c.general_category() == *category
+                        && c != MICRO_SIGN
+                        && !is_letterlike_symbol(c)
+                    {
                         Some(g)
                     } else {
                         None
@@ -148,5 +156,36 @@ mod tests {
         let result = run_check(missing_small_caps_glyphs, testable);
         assert_messages_dont_contain(&result, "* uni03BC");
         assert_messages_contain(&result, "* pi");
+    }
+
+    #[test]
+    fn test_letterlike_symbols_need_no_small_cap() {
+        // uni03A9 takes no part in the c2sc feature of this font.
+        let mut testable = test_able("playfair/Playfair-Italic[opsz,wdth,wght].ttf");
+        remap_glyph(&mut testable, 0x2126, "uni03A9").unwrap();
+        let result = run_check(missing_small_caps_glyphs, testable.clone());
+        assert_messages_contain(&result, "* uni03A9");
+
+        // Without the Greek letter, the glyph is only used for the ohm sign.
+        deencode_glyph(&mut testable, 0x03A9).unwrap();
+        let result = run_check(missing_small_caps_glyphs, testable.clone());
+        assert_messages_dont_contain(&result, "* uni03A9");
+
+        // Turned F is a letter.
+        remap_glyph(&mut testable, 0x2132, "uni03A9").unwrap();
+        let result = run_check(missing_small_caps_glyphs, testable);
+        assert_messages_contain(&result, "* uni03A9");
+    }
+
+    #[test]
+    fn test_summation_needs_no_small_cap() {
+        let mut testable = test_able("playfair/Playfair-Italic[opsz,wdth,wght].ttf");
+        let result = run_check(missing_small_caps_glyphs, testable.clone());
+        assert_messages_dont_contain(&result, "* summation");
+
+        // It is reported if the font uses it for the Greek letter too.
+        remap_glyph(&mut testable, 0x03A3, "summation").unwrap();
+        let result = run_check(missing_small_caps_glyphs, testable);
+        assert_messages_contain(&result, "* summation");
     }
 }
