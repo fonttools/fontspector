@@ -81,6 +81,9 @@ pub struct Profile {
     /// For example, the `file_size` check can be first configured by the vendor
     /// by providing `WARN_SIZE` and `FAIL_SIZE` values in the profile; the user
     /// can then override these values on the command line.
+    ///
+    /// The defaults of included profiles are used too, except for the values
+    /// which this profile sets itself.
     configuration_defaults: HashMap<CheckId, HashMap<String, serde_json::Value>>,
 
     #[cfg(feature = "python")]
@@ -116,6 +119,18 @@ impl Profile {
                         if !existing_checks.contains(check) {
                             existing_checks.push(check.clone());
                         }
+                    }
+                }
+                // Values we set ourselves win over those of the included profile
+                for (check_id, defaults) in &profile.configuration_defaults {
+                    let our_defaults = self
+                        .configuration_defaults
+                        .entry(check_id.clone())
+                        .or_default();
+                    for (key, value) in defaults {
+                        our_defaults
+                            .entry(key.clone())
+                            .or_insert_with(|| value.clone());
                     }
                 }
             } else {
@@ -387,5 +402,65 @@ pub(crate) fn current_executable_is_plugin() -> bool {
 impl Default for ProfileBuilder<'_> {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use super::*;
+    use serde_json::json;
+
+    fn defaults_for(toml: &str) -> HashMap<String, Value> {
+        let mut registry = Registry::new();
+        ProfileBuilder::new()
+            .with_configuration_defaults(
+                "file_size",
+                HashMap::from([
+                    ("WARN_SIZE".to_string(), json!(1)),
+                    ("FAIL_SIZE".to_string(), json!(2)),
+                ]),
+            )
+            .build("base", &mut registry)
+            .unwrap();
+        // Included by the TOML profile through another profile
+        ProfileBuilder::new()
+            .include_profile("base")
+            .build("middle", &mut registry)
+            .unwrap();
+        registry
+            .register_profile("custom", Profile::from_toml(toml).unwrap(), true)
+            .unwrap();
+        registry
+            .get_profile("custom")
+            .unwrap()
+            .defaults("file_size")
+    }
+
+    #[test]
+    fn test_included_configuration_defaults() {
+        assert_eq!(
+            defaults_for("include_profiles = ['middle']"),
+            HashMap::from([
+                ("WARN_SIZE".to_string(), json!(1)),
+                ("FAIL_SIZE".to_string(), json!(2)),
+            ])
+        );
+    }
+
+    #[test]
+    fn test_own_configuration_defaults_win() {
+        assert_eq!(
+            defaults_for(
+                "include_profiles = ['middle']
+                [configuration_defaults.file_size]
+                WARN_SIZE = 10"
+            ),
+            HashMap::from([
+                ("WARN_SIZE".to_string(), json!(10)),
+                ("FAIL_SIZE".to_string(), json!(2)),
+            ])
+        );
     }
 }
