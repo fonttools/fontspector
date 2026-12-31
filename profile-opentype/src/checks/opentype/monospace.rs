@@ -29,6 +29,9 @@ use write_fonts::from_obj::ToOwnedTable;
         * OS/2.panose.bSpacing must be set to 3 (monospace) on latin hand written
           or latin symbol fonts.
 
+        * OS/2.panose.bProportion (named Aspect for this family kind) must be
+          set to 9 (monospace) on latin decorative fonts.
+
         * Spec says: \"The PANOSE definition contains ten digits each of which currently
           describes up to sixteen variations. Windows uses bFamilyType, bSerifStyle
           and bProportion in the font mapper to determine family type. It also uses
@@ -210,7 +213,7 @@ fn fix_monospace(
         if seems_monospaced && !panose_is_monospaced(panose) {
             #[allow(clippy::indexing_slicing)]
             let family_type = panose[0];
-            if family_type == 2 {
+            if family_type == 2 || family_type == 4 {
                 os2.panose_10[3] = 9;
                 os2_changed = true;
             } else if family_type == 3 || family_type == 5 {
@@ -242,6 +245,7 @@ fn fix_monospace(
 fn panose_is_monospaced(panose: &[u8]) -> bool {
     (panose[0] == 2 && panose[3] == 9)
         || (panose[0] == 3 && panose[3] == 3)
+        || (panose[0] == 4 && panose[3] == 9)
         || (panose[0] == 5 && panose[3] == 3)
 }
 
@@ -253,6 +257,10 @@ fn panose_expected(family_type: u8) -> String {
     if family_type == 3 || family_type == 5 {
         // Latin Hand Written or Latin Symbol
         return "Please set PANOSE Spacing to 3 (monospaced)".to_string();
+    }
+    if family_type == 4 {
+        // Latin Decorative
+        return "Please set PANOSE Aspect to 9 (monospaced)".to_string();
     }
     "".to_string() // No advice for other types
 }
@@ -371,6 +379,17 @@ mod tests {
         t.set(new_bytes);
     }
 
+    /// Set the PANOSE family kind and the fourth digit, which says if the font
+    /// is monospaced.
+    fn set_panose_kind(t: &mut Testable, family_kind: u8, value: u8) {
+        let f = TTF.from_testable(t).unwrap();
+        let mut os2: write_fonts::tables::os2::Os2 = f.font().os2().unwrap().to_owned_table();
+        os2.panose_10[0] = family_kind;
+        os2.panose_10[3] = value;
+        let new_bytes = f.rebuild_with_new_table(&os2).unwrap();
+        t.set(new_bytes);
+    }
+
     /// Codepoints for A-Z and a-z.
     fn ascii_letter_codepoints() -> Vec<u32> {
         (b'A'..=b'Z').chain(b'a'..=b'z').map(u32::from).collect()
@@ -467,6 +486,30 @@ mod tests {
                 StatusCode::Fail,
                 Some("mono-bad-panose".to_string()),
             );
+        }
+    }
+
+    #[test]
+    fn test_monospace_mono_panose_family_kinds() {
+        // The value for "monospaced" depends on the family kind.
+        for (family_kind, monospaced) in [(2, 9), (3, 3), (4, 9), (5, 3)] {
+            let mut testable = test_able("overpassmono/OverpassMono-Regular.ttf");
+            set_post_is_fixed_pitch(&mut testable, 1);
+            set_all_advance_widths(&mut testable, 616).unwrap();
+            let bad_panose = Some("mono-bad-panose".to_string());
+
+            set_panose_kind(&mut testable, family_kind, 2);
+            let result = run_check(monospace, testable.clone());
+            assert_results_contain(&result, StatusCode::Fail, bad_panose.clone());
+
+            // Setting it by hand and applying the hotfix are both accepted.
+            let mut fixed = testable.clone();
+            fix_monospace(&mut fixed, None).unwrap();
+            set_panose_kind(&mut testable, family_kind, monospaced);
+            for font in [testable, fixed] {
+                let result = run_check(monospace, font).unwrap();
+                assert!(result.subresults.iter().all(|r| r.code != bad_panose));
+            }
         }
     }
 
